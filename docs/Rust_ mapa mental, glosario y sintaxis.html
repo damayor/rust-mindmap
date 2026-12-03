@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust: mapa mental, glosario y sintaxis</title>
+<style>
+:root{
+  --bg:#0f1419;--panel:#171e26;--panel2:#1d2630;--line:#2a3643;--tx:#e6edf3;--mut:#8b9bab;--acc:#f9d65a;--c1:#4f9cf9;--rust:#ff8a4c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:20px 24px 8px;max-width:1400px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}
+h1 span{color:var(--rust)}
+header p{margin:0;color:var(--mut);font-size:14px}
+nav{max-width:1400px;margin:12px auto 0;padding:0 24px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+nav button,.lang button{background:var(--panel);color:var(--mut);border:1px solid var(--line);padding:8px 16px;border-radius:8px;cursor:pointer;font:inherit}
+nav button.on{color:var(--tx);border-color:var(--rust);background:var(--panel2)}
+.lang{margin-left:auto;display:flex}
+.lang button{padding:6px 12px;border-radius:0;font-size:13px}
+.lang button:first-child{border-radius:8px 0 0 8px}
+.lang button:last-child{border-radius:0 8px 8px 0;border-left:0}
+.lang button.on{background:var(--acc);color:#0f1419;border-color:var(--acc);font-weight:700}
+main{max-width:1400px;margin:0 auto;padding:12px 24px 40px}
+.view{display:none}.view.on{display:block}
+.map-wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+@media(max-width:1000px){.map-wrap{grid-template-columns:1fr}}
+.map{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;overflow:hidden}
+svg{width:100%;height:auto;display:block}
+.link{stroke:var(--line);stroke-width:1.5;fill:none}
+.leaf{cursor:pointer}
+.leaf circle{stroke-width:2;transition:r .15s}
+.leaf:hover circle,.leaf.sel circle{r:11}
+.leaf text{fill:var(--tx);font-size:15px}
+.leaf.sel text{fill:var(--acc);font-weight:600}
+.cat{cursor:pointer}
+.cat text{fill:#0f1419;font-weight:700;font-size:14.5px;text-anchor:middle}
+.cat.dim,.leaf.dim,.link.dim{opacity:.18}
+.center circle{fill:var(--panel2);stroke:var(--rust);stroke-width:2.5}
+.center text{fill:var(--rust);font-weight:800;font-size:24px;text-anchor:middle}
+.center .sub{fill:var(--mut);font-size:13px;font-weight:400}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.side h2{font-size:18px;margin:0 0 4px}
+.badge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;color:#0f1419;font-weight:600;margin-bottom:10px}
+.side h4{margin:16px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.side ul{margin:0;padding-left:18px}
+.side li{margin:3px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--panel2);border:1px solid var(--k,var(--line));border-left-width:4px;color:var(--tx);padding:3px 10px;border-radius:8px;font-size:12.5px;cursor:pointer}
+.chip:hover{color:var(--k,var(--acc))}
+.chip.done{opacity:.45;text-decoration:line-through}
+.hint{color:var(--mut);font-size:14px}
+.david{margin-top:14px;padding:10px 12px;border-left:3px solid var(--acc);background:var(--panel2);border-radius:0 8px 8px 0;font-size:14px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;padding:8px 12px;font-size:12.5px;color:var(--mut)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--k)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 10px;align-items:center}
+input[type=search]{flex:1;min-width:220px;background:var(--panel);border:1px solid var(--line);color:var(--tx);padding:10px 14px;border-radius:8px;font:inherit}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px;align-items:center}
+.row .lbl{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:4px}
+.row button{background:var(--panel);border:1px solid var(--k,var(--line));color:var(--mut);padding:5px 12px;border-radius:99px;cursor:pointer;font-size:13px}
+.row button.on{color:#0f1419;background:var(--k,var(--acc));border-color:var(--k,var(--acc));font-weight:600}
+.row button.cat-btn{color:var(--k)}
+.row button.cat-btn.on{color:#0f1419}
+.stats{display:flex;gap:14px;align-items:center;flex-wrap:wrap;color:var(--mut);font-size:13px;margin:4px 0 12px}
+.prog{flex:0 0 180px;height:6px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:#52c48a}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+.term{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--k);border-radius:10px;padding:10px 14px 12px;position:relative}
+.term.isprio{background:linear-gradient(90deg,rgba(249,214,90,.09),var(--panel) 60%);border-color:rgba(249,214,90,.35);border-left-color:var(--k)}
+.term.isdone{opacity:.5}
+.term.flash{box-shadow:0 0 0 2px rgba(249,214,90,.5)}
+.term .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.term b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;color:var(--k);word-break:break-word}
+.term small{display:block;color:var(--k);opacity:.85;font-size:11.5px;margin-bottom:2px;text-transform:uppercase;letter-spacing:.05em}
+.term p{margin:4px 0 0;font-size:14px}
+.acts{display:flex;gap:4px;flex:none;-webkit-user-select:none;user-select:none}
+.term b,.term p,.term small{-webkit-user-select:text;user-select:text;cursor:text}
+.acts button{background:var(--panel2);border:1px solid var(--line);color:var(--mut);height:28px;padding:0 9px;border-radius:7px;cursor:pointer;font-size:12.5px;white-space:nowrap}
+.acts button:hover{color:var(--tx);border-color:var(--mut)}
+.acts .star.on{color:#0f1419;background:var(--acc);border-color:var(--acc);font-weight:700}
+.acts .ok.on{color:#0f1419;background:#52c48a;border-color:#52c48a;font-weight:700}
+.empty{color:var(--mut);padding:24px;text-align:center;grid-column:1/-1}
+.note{color:var(--mut);font-size:12px;margin-top:18px}
+
+/* syntax */
+.syn{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:14px}
+@media(max-width:640px){.syn{grid-template-columns:1fr}}
+.snip{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--k);border-radius:12px;padding:14px;min-width:0}
+.snip h3{margin:0 0 2px;font-size:16px}
+.snip small{color:var(--k);text-transform:uppercase;letter-spacing:.05em;font-size:11.5px}
+.snip .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 4px;color:var(--mut);font-size:12px}
+.snip .bar .tag{padding:1px 8px;border-radius:99px;border:1px solid var(--line)}
+.snip .bar .tag.okc{color:#52c48a;border-color:#52c48a}
+.snip .bar button{background:var(--panel2);border:1px solid var(--line);color:var(--mut);padding:3px 10px;border-radius:7px;cursor:pointer;font-size:12px}
+.snip .bar button:hover{color:var(--tx)}
+pre{margin:0 0 8px;background:#0b1015;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font:12.5px/1.55 ui-monospace,Menlo,Consolas,monospace;tab-size:4}
+pre code{white-space:pre;display:block}
+pre.cpp{border-left:3px solid #6f7f90}
+.cpplbl{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:6px 0 4px}
+.k{color:#ff7ab2}.s{color:#9be28c}.c{color:#6d7f92;font-style:italic}.n{color:#f9d65a}.l{color:#f59e42}
+.snip .nt{margin:6px 0 0;font-size:14px}
+.chk{display:flex;gap:6px;align-items:center;color:var(--mut);font-size:13px;margin-left:auto}
+
+/* bridge */
+.tbl{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tbl th,.tbl td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+.tbl th{background:var(--panel2);color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.tbl td.cpp{font-family:ui-monospace,Menlo,Consolas,monospace;color:#8fb8ff;font-size:13px;white-space:nowrap}
+.tbl td.rs{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--rust);font-size:13px}
+.tbl tr:last-child td{border-bottom:0}
+.tblwrap{overflow:auto;border-radius:10px}
+
+/* route */
+.route{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px}
+@media(max-width:640px){.route{grid-template-columns:1fr}}
+.wk{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--rust);border-radius:12px;padding:16px}
+.wk.fin{opacity:.6;border-top-color:#52c48a}
+.wk h3{margin:0 0 6px;font-size:16px;display:flex;gap:10px;align-items:center}
+.wk h3 em{font-style:normal;background:var(--rust);color:#0f1419;border-radius:99px;padding:1px 10px;font-size:12.5px;font-weight:700}
+.wk h4{margin:12px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.wk ul{margin:0;padding-left:18px}
+.wk li{margin:2px 0}
+.wk .proj{margin-top:10px;padding:8px 12px;background:var(--panel2);border-left:3px solid var(--acc);border-radius:0 8px 8px 0;font-size:14px}
+.wk a,.resl a{color:#8fb8ff;text-decoration:none}
+.wk a:hover,.resl a:hover{text-decoration:underline}
+.wk .sk{display:flex;gap:6px;flex-wrap:wrap}
+.wk .sk button{background:var(--panel2);border:1px solid var(--line);color:var(--tx);padding:2px 10px;border-radius:99px;font-size:12.5px;cursor:pointer}
+.wk .sk button:hover{border-color:var(--rust)}
+.wk .mk{margin-top:12px}
+.resl{margin-top:22px}
+.resl h3{font-size:16px;margin:18px 0 6px}
+.resl ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:8px}
+.resl li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px}
+.resl li span{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+
+/* quiz */
+.qwrap{max-width:820px;margin:8px auto 0}
+.qcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.qhead{display:flex;gap:16px;flex-wrap:wrap;align-items:center;color:var(--mut);font-size:13px;margin-bottom:10px}
+.qhead b{color:var(--tx)}
+.qprog{height:6px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-bottom:18px}
+.qprog i{display:block;height:100%;background:var(--c1);transition:width .25s}
+.qdef{font-size:19px;line-height:1.5;margin:6px 0 20px}
+.qcat{display:inline-block;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--k);border:1px solid var(--k);padding:2px 10px;border-radius:99px}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.qopts{grid-template-columns:1fr}}
+.qopt{display:flex;gap:10px;align-items:center;text-align:left;background:var(--panel2);border:1px solid var(--line);border-left:5px solid var(--k);color:var(--tx);padding:12px 14px;border-radius:10px;cursor:pointer;font:inherit;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.qopt:hover:not(:disabled){border-color:var(--k);background:#222d3a}
+.qopt .n{color:var(--mut);font-size:12px;min-width:14px}
+.qopt:disabled{cursor:default}
+.qopt.right{background:rgba(82,196,138,.18);border-color:#52c48a;border-left-color:#52c48a}
+.qopt.wrong{background:rgba(239,107,107,.18);border-color:#ef6b6b;border-left-color:#ef6b6b}
+.qopt.faded{opacity:.45}
+.qfb{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--panel2);font-size:14px}
+.qfb.ok{border-left:4px solid #52c48a}.qfb.bad{border-left:4px solid #ef6b6b}
+.qbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--tx);padding:8px 16px;border-radius:8px;cursor:pointer;font:inherit;font-size:14px}
+.btn:hover{border-color:var(--mut)}
+.btn.primary{background:var(--c1);border-color:var(--c1);color:#0f1419;font-weight:700}
+.btn.on{background:var(--acc);border-color:var(--acc);color:#0f1419;font-weight:700}
+.btn:disabled{opacity:.5;cursor:default}
+.qscore{font-size:44px;font-weight:800;margin:4px 0}
+.qmiss{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.qmiss li{background:var(--panel2);border-left:4px solid var(--k);border-radius:8px;padding:8px 12px;font-size:14px}
+.qmiss b{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--k)}
+.qkeys{color:var(--mut);font-size:12px;margin-top:12px}
+
+</style>
+</head>
+<body>
+<header>
+  <h1 id="t-h1"></h1>
+  <p id="t-sub"></p>
+</header>
+<nav>
+  <button id="b-map" class="on"></button>
+  <button id="b-gl"></button>
+  <button id="b-syn"></button>
+  <button id="b-br"></button>
+  <button id="b-quiz"></button>
+  <button id="b-route"></button>
+  <div class="lang" role="group" aria-label="Language / Idioma">
+    <button id="l-es">ES</button><button id="l-en">EN</button>
+  </div>
+</nav>
+<main>
+  <section id="v-map" class="view on">
+    <div class="map-wrap">
+      <div class="map">
+        <svg id="svg" viewBox="0 0 1300 1000" role="img" aria-label="Rust skills mind map"></svg>
+        <div class="legend" id="legend"></div>
+      </div>
+      <aside class="side" id="side"></aside>
+    </div>
+  </section>
+  <section id="v-gl" class="view">
+    <div class="tools"><input type="search" id="q"></div>
+    <div class="row" id="status"></div>
+    <div class="row" id="filters"></div>
+    <div class="stats"><span id="count"></span><div class="prog"><i id="prog"></i></div><span id="pct"></span></div>
+    <div class="gl" id="gl"></div>
+    <p class="note" id="note"></p>
+  </section>
+  <section id="v-syn" class="view">
+    <div class="tools"><input type="search" id="sq"><label class="chk"><input type="checkbox" id="scpp" checked> <span id="scpp-l"></span></label></div>
+    <div class="row" id="sgroups"></div>
+    <div class="syn" id="sgrid"></div>
+    <p class="note" id="snote"></p>
+  </section>
+  <section id="v-br" class="view">
+    <h2 id="br-h" style="font-size:20px;margin:6px 0 2px"></h2>
+    <p class="hint" id="br-s" style="margin:0 0 12px"></p>
+    <div class="tools"><input type="search" id="bq"></div>
+    <div class="tblwrap"><table class="tbl"><thead id="bh"></thead><tbody id="btbl"></tbody></table></div>
+  </section>
+  <section id="v-quiz" class="view">
+    <div class="qwrap" id="quiz"></div>
+  </section>
+  <section id="v-route" class="view">
+    <h2 id="rt-h" style="font-size:20px;margin:6px 0 2px"></h2>
+    <p class="hint" id="rt-s" style="margin:0 0 14px"></p>
+    <div class="route" id="route"></div>
+    <div class="resl" id="resl"></div>
+  </section>
+</main>
+<script>
+/* ---------- Categories and skills ---------- */
+const CATS=[
+ {id:'lang',color:'#4f9cf9',name:{es:'Lenguaje base',en:'Core language'},lines:{es:['Lenguaje','base'],en:['Core','language']}},
+ {id:'own',color:'#f59e42',name:{es:'Ownership y sistema de tipos',en:'Ownership and type system'},lines:{es:['Ownership','y tipos'],en:['Ownership','and types']}},
+ {id:'rob',color:'#52c48a',name:{es:'Robustez y concurrencia',en:'Robustness and concurrency'},lines:{es:['Robustez','y concurrencia'],en:['Robustness &','concurrency']}},
+ {id:'eco',color:'#c078f0',name:{es:'Ecosistema y dominios',en:'Ecosystem and domains'},lines:{es:['Ecosistema','y dominios'],en:['Ecosystem','and domains']}}
+];
+const SK=(n,c,name,sum,study,terms,david)=>({n,c,name,sum,study,terms,david});
+const SKILLS=[
+ SK(1,'lang',['Instalación y Cargo','Setup and Cargo'],
+  ['rustup instala el compilador y cambia entre canales; Cargo crea proyectos, compila, corre tests y gestiona dependencias. Es tu comando principal, el equivalente a npm y CMake juntos.',
+   'rustup installs the compiler and switches channels; Cargo creates projects, builds, runs tests and manages dependencies. It is your main command, like npm and CMake combined.'],
+  [['rustup, rustc y cargo: qué hace cada uno','cargo new / build / run / check / test','Cargo.toml y Cargo.lock','Debug vs release (--release)'],
+   ['rustup, rustc and cargo: what each one does','cargo new / build / run / check / test','Cargo.toml and Cargo.lock','Debug vs release (--release)']],
+  ['rustup','Cargo','Cargo.toml','crate','Edition'],
+  ['Si vienes de C++, Cargo te ahorra CMake, vcpkg y los scripts de build. Usa cargo check todo el día: es mucho más rápido que compilar.',
+   'Coming from C++, Cargo replaces CMake, vcpkg and build scripts. Use cargo check all day: it is much faster than a full build.']),
+ SK(2,'lang',['Variables, tipos y control de flujo','Variables, types and control flow'],
+  ['Todo es inmutable por defecto (let) y se vuelve mutable con mut. Los tipos son estáticos con inferencia fuerte. if, match, loop, while y for son expresiones que devuelven valor.',
+   'Everything is immutable by default (let) and becomes mutable with mut. Types are static with strong inference. if, match, loop, while and for are expressions that return a value.'],
+  [['let, mut, const y shadowing','Enteros (i32, u64, usize), floats, bool, char','Tuplas y arrays','if, loop, while, for y break con valor'],
+   ['let, mut, const and shadowing','Integers (i32, u64, usize), floats, bool, char','Tuples and arrays','if, loop, while, for and break with a value']],
+  ['let','mut','Shadowing','const','Expression','Tuple','Array','Type inference','usize'],
+  ['Es como tener const auto por defecto en C++. Con mut optas por la mutabilidad, al revés de lo que haces en JS o C++.',
+   'It is like having const auto by default in C++. You opt in to mutability with mut, the opposite of what you do in JS or C++.']),
+ SK(3,'lang',['Funciones y expresiones','Functions and expressions'],
+  ['Las funciones declaran tipos en parámetros y retorno. La última expresión sin punto y coma es el valor devuelto. Los métodos viven en bloques impl.',
+   'Functions declare types on parameters and return. The last expression without a semicolon is the returned value. Methods live in impl blocks.'],
+  [['fn, parámetros y tipo de retorno','Expresión vs sentencia (el punto y coma importa)','Métodos y funciones asociadas (impl)','Funciones const y diverging (-> !)'],
+   ['fn, parameters and return type','Expression vs statement (the semicolon matters)','Methods and associated functions (impl)','const functions and diverging (-> !)']],
+  ['fn','Expression','impl','Associated function','Unit type ()','Never type (!)']),
+ SK(4,'lang',['Structs, enums y pattern matching','Structs, enums and pattern matching'],
+  ['Los structs agrupan datos y los enums modelan alternativas con datos propios (sum types). match obliga a cubrir todos los casos, por eso se pierden pocos bugs.',
+   'Structs group data and enums model alternatives that carry their own data (sum types). match forces you to cover every case, so fewer bugs slip through.'],
+  [['struct normal, tupla y unit struct','enum con variantes que cargan datos','match, if let, while let y let else','Guards, bindings y patrones anidados'],
+   ['Regular, tuple and unit structs','enum with data-carrying variants','match, if let, while let and let else','Guards, bindings and nested patterns']],
+  ['struct','enum','match','Pattern matching','if let','let else','Exhaustiveness','Option','Derive'],
+  ['Los enums de Rust reemplazan std::variant, std::optional y buena parte de la herencia. Es lo que más vas a disfrutar viniendo de C++.',
+   'Rust enums replace std::variant, std::optional and a good part of inheritance. It is what you will enjoy most coming from C++.']),
+ SK(5,'lang',['Módulos, crates y paquetes','Modules, crates and packages'],
+  ['Un package contiene crates (binario o librería) y los crates se organizan en módulos. La visibilidad es privada por defecto y se abre con pub. No hay headers.',
+   'A package holds crates (binary or library) and crates are organized into modules. Visibility is private by default and opened with pub. There are no headers.'],
+  [['mod, use, pub y pub(crate)','Árbol de módulos y rutas (crate::, super::, self::)','lib.rs vs main.rs','Workspaces para varios crates'],
+   ['mod, use, pub and pub(crate)','Module tree and paths (crate::, super::, self::)','lib.rs vs main.rs','Workspaces for multiple crates']],
+  ['Module','crate','Package','pub','use','Workspace','Prelude']),
+ SK(6,'lang',['Strings y colecciones','Strings and collections'],
+  ['String es dueño de su buffer en el heap y &str es una vista prestada. Vec, HashMap y HashSet cubren casi todo lo cotidiano. Elegir bien entre String y &str evita copias y errores.',
+   'String owns its heap buffer and &str is a borrowed view. Vec, HashMap and HashSet cover most everyday needs. Choosing between String and &str avoids copies and errors.'],
+  [['String vs &str y UTF-8','Vec<T>, arrays y slices','HashMap, HashSet, BTreeMap, VecDeque','Entry API de HashMap'],
+   ['String vs &str and UTF-8','Vec<T>, arrays and slices','HashMap, HashSet, BTreeMap, VecDeque','HashMap Entry API']],
+  ['String','&str','Slice','Vec','HashMap','HashSet','Entry API','UTF-8'],
+  ['String es como std::string y &str como std::string_view, pero el compilador comprueba que la vista no sobreviva al dueño.',
+   'String is like std::string and &str like std::string_view, but the compiler checks the view cannot outlive the owner.']),
+
+ SK(7,'own',['Ownership y moves','Ownership and moves'],
+  ['Cada valor tiene un único dueño y se libera al salir del scope. Asignar o pasar un valor lo mueve y el original queda inválido. Es la idea central de Rust: entiéndela bien y el resto cae solo.',
+   'Every value has exactly one owner and is freed when it goes out of scope. Assigning or passing a value moves it and the original becomes invalid. It is the core idea of Rust: get this right and the rest follows.'],
+  [['Las 3 reglas de ownership','Move vs Copy vs Clone','Drop y orden de liberación','Stack vs heap'],
+   ['The 3 ownership rules','Move vs Copy vs Clone','Drop and drop order','Stack vs heap']],
+  ['Ownership','Move','Copy','Clone','Drop','Stack','Heap','Scope'],
+  ['En C++ el move es opt-in con std::move y el original queda "válido pero sin especificar". En Rust es el comportamiento por defecto y usar el original es un error de compilación.',
+   'In C++ moving is opt-in with std::move and the source stays "valid but unspecified". In Rust it is the default and using the source is a compile error.']),
+ SK(8,'own',['Borrowing y referencias','Borrowing and references'],
+  ['Prestas un valor con &T (lectura, muchas a la vez) o &mut T (escritura, una sola). Mezclar ambos a la vez no compila. Así se eliminan data races y punteros colgantes sin garbage collector.',
+   'You lend a value with &T (read, many at once) or &mut T (write, only one). Mixing both at once does not compile. That is how data races and dangling pointers are eliminated without a garbage collector.'],
+  [['&T vs &mut T y la regla de aliasing XOR mutabilidad','NLL (non-lexical lifetimes)','Reborrowing y deref automático','Errores típicos: E0382, E0499, E0502, E0505'],
+   ['&T vs &mut T and the aliasing XOR mutability rule','NLL (non-lexical lifetimes)','Reborrowing and auto-deref','Typical errors: E0382, E0499, E0502, E0505']],
+  ['Borrow','Reference','Mutable reference','Borrow checker','NLL','Dangling reference','Aliasing XOR mutability','Auto-deref'],
+  ['Una referencia es como un puntero de C++ que el compilador garantiza válido. Cuando el borrow checker se queja, lee el mensaje completo: casi siempre sugiere el arreglo.',
+   'A reference is like a C++ pointer the compiler guarantees valid. When the borrow checker complains, read the whole message: it almost always suggests the fix.']),
+ SK(9,'own',['Lifetimes','Lifetimes'],
+  ['Un lifetime es el tramo de código donde una referencia es válida. Casi siempre se infiere (lifetime elision) y solo anotas con \'a cuando el compilador no puede decidir de qué parámetro viene la referencia devuelta.',
+   'A lifetime is the stretch of code where a reference is valid. Usually it is inferred (lifetime elision) and you only annotate with \'a when the compiler cannot decide which parameter a returned reference comes from.'],
+  [['Anotaciones \'a en funciones y structs','Reglas de elision','\'static','Error E0106 y E0597'],
+   ['\'a annotations on functions and structs','Elision rules','\'static','Errors E0106 and E0597']],
+  ['Lifetime','Lifetime elision','\'static','Lifetime bound','E0106'],
+  ['No cambian el código generado: son solo una prueba para el compilador. Si te trabas, devuelve un valor dueño (String) en vez de una referencia.',
+   'They do not change generated code: they are only a proof for the compiler. If you get stuck, return an owned value (String) instead of a reference.']),
+ SK(10,'own',['Smart pointers y mutabilidad interior','Smart pointers and interior mutability'],
+  ['Box, Rc y Arc dan ownership en el heap, compartido o entre hilos. RefCell y Mutex mueven las reglas de borrowing de compilación a ejecución cuando el compilador no puede probarlas.',
+   'Box, Rc and Arc give heap ownership, shared or across threads. RefCell and Mutex move borrowing rules from compile time to runtime when the compiler cannot prove them.'],
+  [['Box<T>, Rc<T>, Arc<T>','Cell, RefCell y Mutex','Weak para ciclos','Deref y Drop'],
+   ['Box<T>, Rc<T>, Arc<T>','Cell, RefCell and Mutex','Weak for cycles','Deref and Drop']],
+  ['Box','Rc','Arc','RefCell','Cell','Interior mutability','Weak','Deref'],
+  ['Box = unique_ptr, Rc = shared_ptr de un solo hilo y Arc = shared_ptr atómico. Rc/Arc son contadores, no un GC: los ciclos filtran memoria.',
+   'Box = unique_ptr, Rc = single-thread shared_ptr and Arc = atomic shared_ptr. Rc/Arc are reference counters, not a GC: cycles leak memory.']),
+ SK(11,'own',['Generics','Generics'],
+  ['Escribes una función o tipo una vez para muchos tipos con <T>. Se monomorfizan en compilación, así que no hay costo en ejecución. Los trait bounds limitan qué puede ser T.',
+   'You write a function or type once for many types with <T>. They are monomorphized at compile time, so there is no runtime cost. Trait bounds limit what T can be.'],
+  [['Funciones, structs y enums genéricos','Trait bounds y cláusulas where','Const generics','Monomorfización'],
+   ['Generic functions, structs and enums','Trait bounds and where clauses','Const generics','Monomorphization']],
+  ['Generics','Trait bound','where clause','Monomorphization','Const generics','Turbofish'],
+  ['Son como templates de C++, pero con los bounds declarados en la firma. Los errores salen claros en vez de 300 líneas de template.',
+   'They are like C++ templates, but with bounds declared in the signature. Errors are clear instead of 300 lines of template noise.']),
+ SK(12,'own',['Traits','Traits'],
+  ['Un trait define comportamiento compartido. Reemplaza a la herencia: composición más traits. Se usa de forma estática (generics, impl Trait) o dinámica (dyn Trait).',
+   'A trait defines shared behavior. It replaces inheritance: composition plus traits. It is used statically (generics, impl Trait) or dynamically (dyn Trait).'],
+  [['Definir e implementar traits','Traits estándar: Debug, Clone, PartialEq, Default, From/Into, Display','impl Trait vs dyn Trait','Orphan rule, supertraits y tipos asociados'],
+   ['Defining and implementing traits','Standard traits: Debug, Clone, PartialEq, Default, From/Into, Display','impl Trait vs dyn Trait','Orphan rule, supertraits and associated types']],
+  ['Trait','impl Trait','dyn Trait','Trait object','Orphan rule','Associated type','Supertrait','From / Into','Display / Debug','Default','Blanket impl','Object safety'],
+  ['dyn Trait equivale a una clase base con funciones virtuales (vtable). Es lo único que reemplaza al polimorfismo dinámico de C++; para lo demás, usa generics.',
+   'dyn Trait is the equivalent of a base class with virtual functions (vtable). It is the only thing that replaces C++ dynamic polymorphism; for everything else use generics.']),
+ SK(13,'own',['Closures e iteradores','Closures and iterators'],
+  ['Los closures capturan su entorno por referencia, referencia mutable o move. Los iteradores son lazy y se encadenan (map, filter, collect) con rendimiento de bucle manual.',
+   'Closures capture their environment by reference, mutable reference or move. Iterators are lazy and chain (map, filter, collect) with hand-written-loop performance.'],
+  [['Fn, FnMut y FnOnce','move closures','Iterator, IntoIterator y los 3 tipos de iter()','map, filter, fold, zip, collect, sum'],
+   ['Fn, FnMut and FnOnce','move closures','Iterator, IntoIterator and the 3 kinds of iter()','map, filter, fold, zip, collect, sum']],
+  ['Closure','Fn / FnMut / FnOnce','Iterator','Iterator adapter','collect','Lazy evaluation','IntoIterator','Zero-cost abstraction'],
+  ['Es el equivalente a std::ranges y las lambdas de C++, pero con ownership explícito en la captura. Reemplaza tus for de índices por iteradores.',
+   'It is the equivalent of std::ranges and C++ lambdas, but with explicit ownership in the capture. Replace your index for loops with iterators.']),
+
+ SK(14,'rob',['Manejo de errores','Error handling'],
+  ['No hay excepciones ni null. Option<T> modela la ausencia y Result<T,E> modela el fallo. El operador ? propaga errores y panic! se reserva para bugs irrecuperables.',
+   'There are no exceptions or null. Option<T> models absence and Result<T,E> models failure. The ? operator propagates errors and panic! is reserved for unrecoverable bugs.'],
+  [['Option y Result, y sus combinadores (map, and_then, ok_or)','El operador ?','unwrap vs expect vs ?','Errores propios con thiserror y anyhow'],
+   ['Option and Result and their combinators (map, and_then, ok_or)','The ? operator','unwrap vs expect vs ?','Custom errors with thiserror and anyhow']],
+  ['Result','Option','? operator','panic!','unwrap / expect','thiserror','anyhow','Error propagation','Box<dyn Error>'],
+  ['Piénsalo como std::expected y std::optional, pero obligatorios y con azúcar sintáctico. thiserror para librerías, anyhow para aplicaciones.',
+   'Think std::expected and std::optional, but mandatory and with syntactic sugar. thiserror for libraries, anyhow for applications.']),
+ SK(15,'rob',['Testing y documentación','Testing and documentation'],
+  ['Los tests viven junto al código con #[test] o en la carpeta tests/. Los comentarios /// con ejemplos se ejecutan como doc-tests, así la documentación nunca queda desactualizada.',
+   'Tests live next to the code with #[test] or in the tests/ folder. /// comments with examples run as doc-tests, so documentation never goes stale.'],
+  [['#[test], assert!, assert_eq!','Tests de integración (tests/)','Doc-tests y cargo doc','Benchmarks con criterion'],
+   ['#[test], assert!, assert_eq!','Integration tests (tests/)','Doc-tests and cargo doc','Benchmarks with criterion']],
+  ['Unit test','Integration test','Doc-test','assert!','cfg(test)','criterion']),
+ SK(16,'rob',['Concurrencia con hilos','Threads and concurrency'],
+  ['Rust prueba en compilación que no hay data races. Send y Sync son los traits que lo permiten. Para compartir estado usas Arc<Mutex<T>>, o canales para pasar mensajes entre hilos.',
+   'Rust proves at compile time that there are no data races. Send and Sync are the traits that make it possible. To share state you use Arc<Mutex<T>>, or channels to pass messages between threads.'],
+  [['std::thread::spawn y join','Send y Sync','Mutex, RwLock y Atomics','Canales mpsc y rayon para paralelismo de datos'],
+   ['std::thread::spawn and join','Send and Sync','Mutex, RwLock and atomics','mpsc channels and rayon for data parallelism']],
+  ['Thread','Send','Sync','Mutex','RwLock','Atomic','Channel (mpsc)','Data race','rayon','Fearless concurrency'],
+  ['En C++ el compilador no te avisa de un data race. En Rust el código que lo causaría simplemente no compila.',
+   'In C++ the compiler does not warn you about a data race. In Rust the code that would cause it simply does not compile.']),
+ SK(17,'rob',['Async/await y Tokio','Async/await and Tokio'],
+  ['async fn devuelve un Future, que es perezoso y solo avanza cuando lo esperas con .await. Rust no trae runtime: eliges uno, casi siempre Tokio. Es el modelo de casi todo backend de red.',
+   'async fn returns a Future, which is lazy and only progresses when you .await it. Rust ships no runtime: you pick one, almost always Tokio. It is the model behind nearly every network backend.'],
+  [['Future, poll, Waker y por qué es lazy','async fn, .await y #[tokio::main]','tokio::spawn, join!, select! y canales','Pin y por qué un Future no debe moverse'],
+   ['Future, poll, Waker and why it is lazy','async fn, .await and #[tokio::main]','tokio::spawn, join!, select! and channels','Pin and why a Future must not move']],
+  ['async / await','Future','Tokio','Runtime','Pin','Waker','spawn','select!','Stream','Async closure','Function coloring'],
+  ['Es el skill que más piden en backend con Rust. Aprende ownership y traits antes: async mezcla todo y los errores de Send/lifetime se vuelven complejos.',
+   'It is the skill most requested for Rust backends. Learn ownership and traits first: async mixes everything and Send/lifetime errors get complex.']),
+ SK(18,'rob',['Macros','Macros'],
+  ['Las macros generan código en compilación. Las declarativas (macro_rules!) hacen pattern matching sobre tokens; las procedurales (derive, atributos) manipulan el AST, como #[derive(Serialize)].',
+   'Macros generate code at compile time. Declarative ones (macro_rules!) pattern match on tokens; procedural ones (derive, attribute) manipulate the AST, like #[derive(Serialize)].'],
+  [['println!, vec!, format! y por qué llevan !','macro_rules!','Derive, atributo y function-like proc macros','cargo expand para ver el código generado'],
+   ['println!, vec!, format! and why they end with !','macro_rules!','Derive, attribute and function-like proc macros','cargo expand to see generated code']],
+  ['Macro (Rust)','macro_rules!','Procedural macro','Derive macro','Attribute','cfg'],
+  ['No son el preprocesador de C: son hygienic y trabajan con tokens, no con texto. Casi nunca las escribirás, pero las usarás todo el tiempo.',
+   'They are not the C preprocessor: they are hygienic and work on tokens, not text. You will rarely write them, but you will use them constantly.']),
+
+ SK(19,'eco',['Herramientas del día a día','Everyday tooling'],
+  ['rustfmt formatea, clippy da sugerencias de estilo y de bugs, rust-analyzer da autocompletado en tu editor, y cargo doc genera documentación. En CI se corren fmt, clippy y test.',
+   'rustfmt formats, clippy gives style and bug suggestions, rust-analyzer provides editor completion, and cargo doc generates documentation. In CI you run fmt, clippy and test.'],
+  [['cargo fmt y cargo clippy','rust-analyzer en VS Code','cargo add, cargo tree y cargo audit','CI con GitHub Actions o Jenkins'],
+   ['cargo fmt and cargo clippy','rust-analyzer in VS Code','cargo add, cargo tree and cargo audit','CI with GitHub Actions or Jenkins']],
+  ['rustfmt','clippy','rust-analyzer','crates.io','docs.rs','Feature flag','cargo audit'],
+  ['Para tu stack de CI, el patrón es cargo fmt --check, cargo clippy -- -D warnings y cargo test. Cabe en un pipeline de Jenkins sin sufrir.',
+   'For your CI stack the pattern is cargo fmt --check, cargo clippy -- -D warnings and cargo test. It fits a Jenkins pipeline with no pain.']),
+ SK(20,'eco',['Crates esenciales','Essential crates'],
+  ['La stdlib es pequeña a propósito. El stack de producción típico es serde para JSON, tokio para async, axum para HTTP, reqwest de cliente, clap para CLI, tracing para logs y anyhow/thiserror para errores.',
+   'The stdlib is deliberately small. The typical production stack is serde for JSON, tokio for async, axum for HTTP, reqwest as client, clap for CLI, tracing for logs and anyhow/thiserror for errors.'],
+  [['serde y serde_json','tokio + axum (API REST)','clap (CLI) y tracing (logs)','sqlx para bases de datos'],
+   ['serde and serde_json','tokio + axum (REST API)','clap (CLI) and tracing (logs)','sqlx for databases']],
+  ['serde','axum','reqwest','clap','tracing','sqlx','blessed.rs'],
+  ['Es el equivalente al ecosistema de Express o Nest que ya conoces, con tipos fuertes. Un buen primer proyecto es una API pequeña con axum y serde.',
+   'It is the counterpart of the Express or Nest ecosystem you already know, with strong types. A good first project is a small API with axum and serde.']),
+ SK(21,'eco',['Unsafe y FFI con C/C++','Unsafe and C/C++ FFI'],
+  ['unsafe desbloquea 5 superpoderes, como desreferenciar punteros crudos y llamar funciones extern. Se usa para FFI y para construir abstracciones seguras encima. Se mantiene en bloques pequeños y bien comentados.',
+   'unsafe unlocks 5 superpowers, such as dereferencing raw pointers and calling extern functions. It is used for FFI and to build safe abstractions on top. Keep it in small, well-documented blocks.'],
+  [['Raw pointers y los 5 superpoderes de unsafe','extern "C" y #[repr(C)]','bindgen y cxx para integrar C++','Miri para detectar UB'],
+   ['Raw pointers and the 5 unsafe superpowers','extern "C" and #[repr(C)]','bindgen and cxx to integrate C++','Miri to detect UB']],
+  ['unsafe','Raw pointer','FFI','repr(C)','bindgen','cxx','Miri','Undefined behavior (Rust)'],
+  ['Aquí tu experiencia con C++ y Emscripten vale oro: puedes envolver librerías C++ existentes con cxx o bindgen y exponerlas con una API segura.',
+   'This is where your C++ and Emscripten experience is gold: you can wrap existing C++ libraries with cxx or bindgen and expose them with a safe API.']),
+ SK(22,'eco',['WebAssembly desde Rust','WebAssembly from Rust'],
+  ['Compilas a wasm32-unknown-unknown y wasm-bindgen genera el pegamento con JavaScript y TypeScript, con tipos incluidos. wasm-pack empaqueta el resultado como paquete npm.',
+   'You compile to wasm32-unknown-unknown and wasm-bindgen generates the JavaScript and TypeScript glue, types included. wasm-pack packages the result as an npm package.'],
+  [['rustup target add wasm32-unknown-unknown','#[wasm_bindgen] y web-sys / js-sys','wasm-pack build y uso desde TS','Tamaño del .wasm (opt-level, wasm-opt)'],
+   ['rustup target add wasm32-unknown-unknown','#[wasm_bindgen] and web-sys / js-sys','wasm-pack build and usage from TS','.wasm size (opt-level, wasm-opt)']],
+  ['WebAssembly','wasm-bindgen','wasm-pack','web-sys','wasm32 target'],
+  ['Es tu camino más corto: ya compilaste C++ con Emscripten. Con Rust lo reemplazas por wasm-bindgen y obtienes tipos TypeScript automáticos para tu app React.',
+   'It is your shortest path: you already compiled C++ with Emscripten. With Rust you swap that for wasm-bindgen and get TypeScript types automatically for your React app.']),
+ SK(23,'eco',['Gráficos: wgpu y Bevy','Graphics: wgpu and Bevy'],
+  ['wgpu es una API de gráficos en Rust basada en el estándar WebGPU. Corre nativo sobre Vulkan, Metal y D3D12, y en el navegador sobre WebGPU o WebGL2. Es el núcleo de WebGPU en Firefox, Servo y Deno. Bevy es un motor de juegos ECS que se apoya en él.',
+   'wgpu is a Rust graphics API based on the WebGPU standard. It runs natively over Vulkan, Metal and D3D12, and in the browser over WebGPU or WebGL2. It is the core of WebGPU in Firefox, Servo and Deno. Bevy is an ECS game engine built on it.'],
+  [['Tutorial Learn Wgpu (sotrh)','Device, Queue, Surface, pipelines y shaders WGSL','Compilar wgpu a wasm32 y probar en el navegador','Bevy: ECS, sistemas y plugins'],
+   ['Learn Wgpu tutorial (sotrh)','Device, Queue, Surface, pipelines and WGSL shaders','Compile wgpu to wasm32 and test in the browser','Bevy: ECS, systems and plugins']],
+  ['wgpu','WGSL','naga','Bevy','ECS','winit'],
+  ['Ya trabajas con Three.js y WebGPU, así que el modelo mental (device, buffers, pipelines) lo conoces. Es el proyecto perfecto para unir Rust, WASM y gráficos.',
+   'You already work with Three.js and WebGPU, so you know the mental model (device, buffers, pipelines). It is the perfect project to combine Rust, WASM and graphics.']),
+ SK(24,'eco',['IA, MCP y apps de escritorio','AI, MCP and desktop apps'],
+  ['rmcp es el SDK oficial de Rust para el Model Context Protocol: construyes servidores de herramientas, recursos y prompts para asistentes de IA, o clientes que se conectan a ellos. Tauri permite apps de escritorio con backend Rust y frontend web.',
+   'rmcp is the official Rust SDK for the Model Context Protocol: you build servers exposing tools, resources and prompts to AI assistants, or clients that connect to them. Tauri lets you build desktop apps with a Rust backend and a web frontend.'],
+  [['Servidor MCP con rmcp (macros #[tool], transporte stdio)','Transporte Streamable HTTP','serde + schemars para el esquema de las herramientas','Tauri: comandos Rust llamados desde React'],
+   ['MCP server with rmcp (#[tool] macros, stdio transport)','Streamable HTTP transport','serde + schemars for tool schemas','Tauri: Rust commands called from React']],
+  ['MCP','rmcp','Tauri','schemars','Streamable HTTP'],
+  ['Une dos de tus metas de estudio: Rust y MCP. Un servidor MCP pequeño en Rust (por ejemplo para exponer una base de datos tuya a un asistente) es un proyecto realista de fin de semana.',
+   'It joins two of your study goals: Rust and MCP. A small MCP server in Rust (for example to expose one of your own databases to an assistant) is a realistic weekend project.'])
+];
+const catById=Object.fromEntries(CATS.map(c=>[c.id,c]));
+
+/* ---------- Glossary ---------- */
+const GCATS_DEF=[
+ {id:'basic',color:'#4f9cf9',name:{es:'Fundamentos',en:'Basics'}},
+ {id:'own',color:'#f59e42',name:{es:'Ownership y memoria',en:'Ownership and memory'}},
+ {id:'types',color:'#c078f0',name:{es:'Tipos, traits y generics',en:'Types, traits and generics'}},
+ {id:'data',color:'#e8c547',name:{es:'Colecciones e iteradores',en:'Collections and iterators'}},
+ {id:'err',color:'#ef6b6b',name:{es:'Errores y patrones',en:'Errors and patterns'}},
+ {id:'conc',color:'#52c48a',name:{es:'Concurrencia y async',en:'Concurrency and async'}},
+ {id:'tool',color:'#3fc1c9',name:{es:'Cargo y herramientas',en:'Cargo and tooling'}},
+ {id:'adv',color:'#d98ab5',name:{es:'Avanzado: unsafe y macros',en:'Advanced: unsafe and macros'}},
+ {id:'dom',color:'#9aa7ff',name:{es:'Ecosistema y dominios',en:'Ecosystem and domains'}}
+];
+const G=(t,c,es,en)=>({t,c,es,en});
+const GLOSS=[
+/* ===== basic ===== */
+G('Rust','basic','Lenguaje de sistemas compilado, sin garbage collector, que garantiza seguridad de memoria y de hilos en compilación mediante ownership y borrowing.','Compiled systems language with no garbage collector that guarantees memory and thread safety at compile time through ownership and borrowing.'),
+G('Ferris','basic','Cangrejo naranja que es la mascota no oficial de Rust. A los programadores de Rust se les llama Rustaceans.','Orange crab that is the unofficial mascot of Rust. Rust programmers are called Rustaceans.'),
+G('let','basic','Declara una variable. Por defecto es inmutable y se puede reasignar con otro let (shadowing).','Declares a variable. It is immutable by default and can be rebound with another let (shadowing).'),
+G('mut','basic','Palabra clave que hace mutable un binding o una referencia (let mut x, &mut x).','Keyword that makes a binding or reference mutable (let mut x, &mut x).'),
+G('Shadowing','basic','Redeclarar una variable con el mismo nombre en el mismo scope. Permite incluso cambiar de tipo, porque es un binding nuevo.','Redeclaring a variable with the same name in the same scope. It can even change the type, because it is a new binding.'),
+G('const','basic','Valor constante evaluado en compilación y siempre inmutable. Requiere anotar el tipo y se escribe en MAYÚSCULAS por convención.','Constant evaluated at compile time and always immutable. It requires a type annotation and is written in UPPER_CASE by convention.'),
+G('Type inference','basic','El compilador deduce los tipos a partir del uso, así que rara vez los escribes en variables locales. Las firmas de funciones sí los declaran.','The compiler deduces types from usage, so you rarely write them on local variables. Function signatures do declare them.'),
+G('usize','basic','Entero sin signo del tamaño de un puntero de la plataforma (32 o 64 bits). Se usa para índices y longitudes.','Unsigned integer the size of a platform pointer (32 or 64 bits). Used for indexes and lengths.'),
+G('Tuple','basic','Grupo de valores de tipos distintos con tamaño fijo, como (i32, f64, bool). Se accede con t.0, t.1 o desestructurando.','Fixed-size group of values of different types, like (i32, f64, bool). Accessed with t.0, t.1 or by destructuring.'),
+G('Array','basic','Colección de tamaño fijo conocido en compilación, del mismo tipo, como [i32; 5]. Vive en el stack.','Fixed-size collection known at compile time, of one type, like [i32; 5]. Lives on the stack.'),
+G('Expression','basic','Fragmento de código que produce un valor. En Rust casi todo lo es, incluidos if, match y los bloques. Sin punto y coma al final, el valor se devuelve.','A piece of code that produces a value. In Rust almost everything is one, including if, match and blocks. Without a trailing semicolon, the value is returned.'),
+G('Statement','basic','Instrucción que no devuelve valor, como let x = 5; o una expresión terminada en punto y coma.','An instruction that returns no value, like let x = 5; or an expression ended with a semicolon.'),
+G('fn','basic','Declara una función. Los parámetros y el retorno (-> T) llevan tipo explícito.','Declares a function. Parameters and the return type (-> T) carry explicit types.'),
+G('Unit type ()','basic','Tipo con un único valor, (), de tamaño cero. Es lo que devuelve una función sin retorno, parecido a void pero es un valor real.','Type with a single value, (), of size zero. It is what a function with no return gives back, like void but a real value.'),
+G('Never type (!)','basic','Tipo de las expresiones que nunca terminan, como panic!, loop sin break o return. Encaja en cualquier tipo esperado.','Type of expressions that never finish, like panic!, a loop without break or return. It fits any expected type.'),
+G('Range','basic','Rango de valores: 0..5 excluye el final, 0..=5 lo incluye. Se usa en bucles for, slices y matching.','A range of values: 0..5 excludes the end, 0..=5 includes it. Used in for loops, slices and matching.'),
+G('Loop label','basic','Etiqueta como \'outer: loop {} que permite hacer break o continue sobre un bucle exterior.','A label like \'outer: loop {} that lets you break or continue an outer loop.'),
+G('Doc comment','basic','Comentario con /// (o //! para el módulo) que acepta Markdown. Los bloques de código dentro se ejecutan como doc-tests.','Comment with /// (or //! for the module) that accepts Markdown. Code blocks inside run as doc-tests.'),
+G('Struct update syntax','basic','Crear un struct copiando campos de otro con ..otro, por ejemplo Config { port: 80, ..Default::default() }.','Building a struct by taking fields from another with ..other, for example Config { port: 80, ..Default::default() }.'),
+G('Module','basic','Unidad de organización del código con mod. Agrupa elementos y controla su visibilidad. Un archivo suele ser un módulo.','Unit of code organization declared with mod. Groups items and controls their visibility. A file is usually a module.'),
+G('pub','basic','Marca un elemento como público. Sin pub todo es privado al módulo. Variantes: pub(crate), pub(super).','Marks an item as public. Without pub everything is private to the module. Variants: pub(crate), pub(super).'),
+G('use','basic','Trae un nombre al scope actual para no escribir la ruta completa, por ejemplo use std::collections::HashMap;.','Brings a name into the current scope so you do not write the full path, for example use std::collections::HashMap;.'),
+G('Prelude','basic','Conjunto de nombres que Rust importa automáticamente en cada módulo: Vec, String, Option, Result, Some, None, Clone, etc.','Set of names Rust imports automatically in every module: Vec, String, Option, Result, Some, None, Clone, etc.'),
+G('impl','basic','Bloque que define métodos y funciones asociadas de un tipo, o que implementa un trait para él (impl Trait for Tipo).','Block that defines methods and associated functions of a type, or implements a trait for it (impl Trait for Type).'),
+G('Associated function','basic','Función dentro de un impl sin self, que se llama con Tipo::nombre(). Es el equivalente a un método estático o constructor (String::new).','Function inside an impl without self, called with Type::name(). The equivalent of a static method or constructor (String::new).'),
+G('struct','basic','Tipo de datos con campos con nombre (o sin nombre en el tuple struct). No tiene herencia: se complementa con traits.','Data type with named fields (or unnamed in a tuple struct). It has no inheritance: it is complemented with traits.'),
+G('enum','basic','Tipo que puede ser una de varias variantes, y cada variante puede cargar datos distintos. Es un sum type, más potente que el enum de C++.','Type that can be one of several variants, and each variant can carry different data. It is a sum type, more powerful than a C++ enum.'),
+G('Derive','basic','Atributo #[derive(...)] que genera automáticamente implementaciones de traits como Debug, Clone, PartialEq o Default.','Attribute #[derive(...)] that automatically generates implementations of traits like Debug, Clone, PartialEq or Default.'),
+G('Newtype pattern','basic','Envolver un tipo en un tuple struct de un solo campo (struct Meters(f64)) para darle significado propio o implementar traits ajenos.','Wrapping a type in a single-field tuple struct (struct Meters(f64)) to give it its own meaning or implement foreign traits.'),
+G('Type alias','basic','Nombre alternativo para un tipo con type, por ejemplo type Result<T> = std::result::Result<T, MyError>;.','Alternative name for a type with type, for example type Result<T> = std::result::Result<T, MyError>;.'),
+
+/* ===== own ===== */
+G('Ownership','own','Sistema de reglas de Rust: cada valor tiene un único dueño, al salir el dueño del scope el valor se libera, y la propiedad se puede mover o prestar.','Rust rule system: each value has a single owner, when the owner leaves scope the value is freed, and ownership can be moved or lent.'),
+G('Scope','own','Región del código donde un binding es válido. Al terminar el scope, Rust llama a Drop automáticamente.','Region of code where a binding is valid. When the scope ends, Rust calls Drop automatically.'),
+G('Move','own','Transferir la propiedad de un valor a otro binding o función. El original queda inutilizable y el compilador lo vigila (error E0382).','Transferring ownership of a value to another binding or function. The original becomes unusable and the compiler enforces it (error E0382).'),
+G('Copy','own','Trait para tipos que se duplican bit a bit de forma implícita en una asignación, como enteros, bool y referencias compartidas. Un tipo con Drop no puede ser Copy.','Trait for types that duplicate bit by bit implicitly on assignment, like integers, bool and shared references. A type with Drop cannot be Copy.'),
+G('Clone','own','Trait que ofrece .clone() para una copia profunda explícita. Puede ser costosa, por eso Rust la hace visible en el código.','Trait that provides .clone() for an explicit deep copy. It can be expensive, which is why Rust makes it visible in the code.'),
+G('Drop','own','Trait cuyo método drop se ejecuta al salir el valor de scope. Es el RAII de Rust: libera memoria, archivos y locks.','Trait whose drop method runs when the value leaves scope. It is Rust RAII: frees memory, files and locks.'),
+G('Stack','own','Memoria con disposición LIFO y tamaño fijo en compilación, muy rápida. Aquí viven enteros, referencias y structs sin Box.','LIFO memory with sizes known at compile time, very fast. Integers, references and structs without Box live here.'),
+G('Heap','own','Memoria dinámica de tamaño variable, asignada con Box, Vec, String, etc. Se libera automáticamente al caer el dueño.','Dynamic variable-size memory, allocated with Box, Vec, String, etc. Freed automatically when the owner drops.'),
+G('Borrow','own','Prestar acceso a un valor mediante una referencia sin transferir la propiedad. Dura hasta el último uso de la referencia.','Lending access to a value through a reference without transferring ownership. It lasts until the last use of the reference.'),
+G('Reference','own','Puntero seguro &T que siempre apunta a un valor válido. Se pueden tener muchas referencias compartidas a la vez.','Safe pointer &T that always points to a valid value. You may have many shared references at once.'),
+G('Mutable reference','own','Referencia &mut T con acceso de escritura exclusivo: mientras exista, no puede haber ninguna otra referencia al mismo valor.','Reference &mut T with exclusive write access: while it exists, there can be no other reference to the same value.'),
+G('Aliasing XOR mutability','own','Regla central del borrow checker: o muchas referencias de solo lectura, o una sola de escritura, nunca ambas a la vez.','Core rule of the borrow checker: either many read-only references, or a single write one, never both at once.'),
+G('Borrow checker','own','Parte del compilador que valida ownership, borrows y lifetimes. Sus errores son la barrera típica de aprendizaje de Rust.','Part of the compiler that validates ownership, borrows and lifetimes. Its errors are the typical Rust learning barrier.'),
+G('NLL','own','Non-lexical lifetimes: un borrow termina en su último uso y no al final del bloque. Hace que mucho código que antes no compilaba ahora sí lo haga.','Non-lexical lifetimes: a borrow ends at its last use rather than at the end of the block. It makes much code that used to fail compile now.'),
+G('Dangling reference','own','Referencia a memoria ya liberada. En Rust es imposible en código seguro: el compilador lo rechaza (E0597, E0515).','Reference to memory already freed. In Rust it is impossible in safe code: the compiler rejects it (E0597, E0515).'),
+G('Auto-deref','own','El compilador desreferencia automáticamente al llamar métodos, así que r.len() funciona igual con &String, &&String o Box<String>.','The compiler dereferences automatically on method calls, so r.len() works the same with &String, &&String or Box<String>.'),
+G('Lifetime','own','Tramo de código durante el cual una referencia es válida. Se anota con \'a y se usa para relacionar entradas y salidas de una función.','Stretch of code during which a reference is valid. Written as \'a and used to relate inputs and outputs of a function.'),
+G('Lifetime elision','own','Reglas que permiten omitir anotaciones de lifetime en los casos comunes, por ejemplo una sola referencia de entrada o un método con &self.','Rules that let you omit lifetime annotations in common cases, for example a single input reference or a method with &self.'),
+G('\'static','own','Lifetime que dura todo el programa. Los literales de cadena son &\'static str. Como bound (T: \'static) significa que T no contiene referencias temporales.','Lifetime lasting the whole program. String literals are &\'static str. As a bound (T: \'static) it means T holds no temporary references.'),
+G('Lifetime bound','own','Restricción como T: \'a que indica que T no puede contener referencias que vivan menos que \'a.','Constraint like T: \'a stating that T cannot hold references that live shorter than \'a.'),
+G('E0106','own','Error "missing lifetime specifier": una función o struct devuelve o guarda una referencia y el compilador no sabe de dónde viene. Se arregla anotando lifetimes o devolviendo un valor dueño.','Error "missing lifetime specifier": a function or struct returns or stores a reference and the compiler cannot tell where it comes from. Fix by annotating lifetimes or returning an owned value.'),
+G('Box','own','Puntero inteligente con dueño único que guarda un valor en el heap. Equivale a std::unique_ptr y sirve para tipos recursivos y dyn Trait.','Smart pointer with a single owner that stores a value on the heap. Equivalent to std::unique_ptr and used for recursive types and dyn Trait.'),
+G('Rc','own','Reference counting para propiedad compartida en un solo hilo. No es Send. Un ciclo de Rc filtra memoria.','Reference counting for shared ownership on a single thread. Not Send. A cycle of Rc leaks memory.'),
+G('Arc','own','Rc atómico seguro entre hilos. Es el std::shared_ptr de Rust, normalmente combinado con Mutex (Arc<Mutex<T>>).','Atomic Rc that is safe across threads. It is Rust std::shared_ptr, usually combined with Mutex (Arc<Mutex<T>>).'),
+G('Cell','own','Mutabilidad interior para tipos Copy: get y set sin referencias. Sin costo de conteo de borrows.','Interior mutability for Copy types: get and set without references. No borrow-counting cost.'),
+G('RefCell','own','Mutabilidad interior con las reglas de borrowing verificadas en ejecución. Si las violas, el programa entra en panic.','Interior mutability with borrowing rules checked at runtime. If you violate them, the program panics.'),
+G('Interior mutability','own','Patrón para mutar datos a través de una referencia compartida (&T) usando tipos como Cell, RefCell, Mutex o Atomic.','Pattern for mutating data through a shared reference (&T) using types like Cell, RefCell, Mutex or Atomic.'),
+G('Weak','own','Referencia que no es dueña de un Rc o Arc. Se usa para romper ciclos de referencia, por ejemplo el puntero al padre en un árbol.','Reference that does not own an Rc or Arc. Used to break reference cycles, for example the parent pointer in a tree.'),
+G('Deref','own','Trait que define el operador * y la deref coercion, lo que permite que Box<T> y &String se comporten como &T y &str.','Trait defining the * operator and deref coercion, letting Box<T> and &String behave like &T and &str.'),
+G('Cow','own','Clone-on-write: enum Borrowed u Owned que clona solo si hace falta modificar. Útil para evitar copias de cadenas.','Clone-on-write: enum Borrowed or Owned that clones only when modification is needed. Useful to avoid string copies.'),
+G('E0382','own','Error "use of moved value": usaste una variable después de moverla. Se arregla prestando (&), clonando o reestructurando.','Error "use of moved value": you used a variable after moving it. Fix by borrowing (&), cloning or restructuring.'),
+G('E0499','own','Error: dos referencias mutables al mismo valor a la vez. Se arregla acortando uno de los préstamos o usando split_at_mut.','Error: two mutable references to the same value at once. Fix by shortening one of the borrows or using split_at_mut.'),
+G('E0502','own','Error: pedir &mut mientras existe una referencia compartida activa (o viceversa). Típico al hacer push en un Vec mientras guardas &v[0].','Error: asking for &mut while a shared reference is active (or vice versa). Typical when pushing to a Vec while holding &v[0].'),
+G('mem::take / replace / swap','own','Funciones de std::mem para sacar un valor de una referencia mutable dejando otro en su lugar, sin violar ownership.','Functions in std::mem to take a value out of a mutable reference leaving another in its place, without breaking ownership.'),
+G('RAII (Rust)','own','Adquirir un recurso al crear un valor y liberarlo en Drop. Igual que en C++, pero Rust además impide usar el valor ya movido.','Acquire a resource when creating a value and release it in Drop. Same as C++, but Rust also prevents using an already moved value.'),
+
+/* ===== types ===== */
+G('Generics','types','Código parametrizado por tipos (<T>) que se escribe una vez y sirve para muchos tipos, sin costo en ejecución.','Code parameterized by types (<T>) written once and usable for many types, with no runtime cost.'),
+G('Trait bound','types','Restricción sobre un tipo genérico, como T: Display + Clone, que indica qué puede hacer T.','Constraint on a generic type, like T: Display + Clone, stating what T can do.'),
+G('where clause','types','Sintaxis alternativa para escribir los trait bounds al final de la firma, más legible cuando son muchos.','Alternative syntax to write trait bounds at the end of the signature, more readable when there are many.'),
+G('Monomorphization','types','El compilador genera una versión específica del código genérico por cada tipo concreto usado. Da velocidad, a costa de binarios algo más grandes.','The compiler generates a specific copy of generic code for each concrete type used. Gives speed at the cost of somewhat larger binaries.'),
+G('Const generics','types','Generics sobre valores constantes, como struct Matrix<const N: usize>, que permiten arrays con tamaño genérico.','Generics over constant values, like struct Matrix<const N: usize>, allowing arrays with generic size.'),
+G('Turbofish','types','Sintaxis ::<T> para indicar un tipo genérico explícito, por ejemplo "5".parse::<i32>() o iter.collect::<Vec<_>>().','Syntax ::<T> to give an explicit generic type, for example "5".parse::<i32>() or iter.collect::<Vec<_>>().'),
+G('Trait','types','Conjunto de métodos que un tipo promete implementar. Es el mecanismo de polimorfismo y abstracción de Rust, parecido a una interface o a un concept.','Set of methods a type promises to implement. It is Rust mechanism for polymorphism and abstraction, similar to an interface or a concept.'),
+G('impl Trait','types','Sintaxis para "algún tipo que implementa este trait". En argumentos es sintaxis corta de un generic; en retorno oculta el tipo concreto.','Syntax for "some type that implements this trait". In arguments it is shorthand for a generic; in return position it hides the concrete type.'),
+G('dyn Trait','types','Despacho dinámico: el método se resuelve en ejecución mediante vtable. Se usa detrás de un puntero, como Box<dyn Trait> o &dyn Trait.','Dynamic dispatch: the method is resolved at runtime via vtable. Used behind a pointer, like Box<dyn Trait> or &dyn Trait.'),
+G('Trait object','types','Valor de tipo dyn Trait: un puntero doble (dato + vtable). Equivale a un puntero a clase base con funciones virtuales en C++.','Value of type dyn Trait: a fat pointer (data + vtable). Equivalent to a base-class pointer with virtual functions in C++.'),
+G('Object safety','types','Condición para que un trait se pueda usar como dyn Trait: sus métodos no pueden ser genéricos ni devolver Self. La documentación nueva lo llama dyn compatibility.','Condition for a trait to be usable as dyn Trait: its methods cannot be generic or return Self. Newer docs call it dyn compatibility.'),
+G('Orphan rule','types','Solo puedes implementar un trait para un tipo si el trait o el tipo es de tu crate. Evita implementaciones en conflicto.','You can only implement a trait for a type if the trait or the type is local to your crate. Prevents conflicting implementations.'),
+G('Associated type','types','Tipo declarado dentro de un trait (type Item;) que cada implementación define. Iterator lo usa para su Item.','Type declared inside a trait (type Item;) that each implementation defines. Iterator uses it for its Item.'),
+G('Supertrait','types','Trait que exige otro: trait Pet: Display {} significa que todo Pet debe implementar también Display.','A trait that requires another: trait Pet: Display {} means every Pet must also implement Display.'),
+G('Blanket impl','types','Implementación de un trait para todos los tipos que cumplan un bound, como impl<T: Display> ToString for T.','Implementation of a trait for all types that meet a bound, like impl<T: Display> ToString for T.'),
+G('From / Into','types','Traits de conversión infalible entre tipos. Implementas From y obtienes Into gratis. TryFrom / TryInto son las variantes que pueden fallar.','Infallible conversion traits between types. Implement From and you get Into for free. TryFrom / TryInto are the fallible variants.'),
+G('Display / Debug','types','Display da el formato para usuarios ({}), Debug el formato para programadores ({:?}), normalmente con #[derive(Debug)].','Display gives user-facing formatting ({}), Debug gives programmer-facing formatting ({:?}), usually via #[derive(Debug)].'),
+G('Default','types','Trait con un valor por defecto del tipo (Default::default()). Se puede derivar y combina bien con struct update syntax.','Trait with a type default value (Default::default()). Can be derived and combines well with struct update syntax.'),
+G('PartialEq / Eq','types','Traits de igualdad (==). Eq se añade cuando la igualdad es total, algo que f32 y f64 no cumplen por NaN.','Equality traits (==). Eq is added when equality is total, which f32 and f64 are not because of NaN.'),
+G('PartialOrd / Ord','types','Traits de orden (<, >). Ord es un orden total, necesario para sort y BTreeMap.','Ordering traits (<, >). Ord is a total order, required for sort and BTreeMap.'),
+G('Hash','types','Trait para calcular el hash de un valor. Es requisito de las claves de HashMap y HashSet, normalmente derivado junto con Eq.','Trait to compute a value hash. Required by HashMap and HashSet keys, usually derived together with Eq.'),
+G('Sized','types','Trait automático de los tipos con tamaño conocido en compilación. str, [T] y dyn Trait no lo son (?Sized) y por eso van tras un puntero.','Automatic trait of types with a size known at compile time. str, [T] and dyn Trait are not (?Sized), which is why they go behind a pointer.'),
+G('PhantomData','types','Marcador de tamaño cero que le dice al compilador que un tipo "posee" un parámetro genérico que no usa en ningún campo.','Zero-sized marker telling the compiler that a type "owns" a generic parameter it does not use in any field.'),
+G('Marker trait','types','Trait sin métodos que solo etiqueta una propiedad del tipo, como Send, Sync, Copy o Sized.','Trait with no methods that only tags a property of the type, like Send, Sync, Copy or Sized.'),
+G('Deref coercion','types','Conversión automática de &String a &str o de &Vec<T> a &[T] al pasar argumentos, gracias al trait Deref.','Automatic conversion of &String to &str or &Vec<T> to &[T] when passing arguments, thanks to the Deref trait.'),
+G('Higher-ranked trait bound','types','Bound como for<\'a> Fn(&\'a str) que dice "para cualquier lifetime". Aparece con closures que reciben referencias.','Bound like for<\'a> Fn(&\'a str) meaning "for any lifetime". Shows up with closures that take references.'),
+
+/* ===== data ===== */
+G('String','data','Cadena UTF-8 dueña de su buffer en el heap, que puede crecer. Equivale a std::string.','UTF-8 string that owns its heap buffer and can grow. Equivalent to std::string.'),
+G('&str','data','Vista prestada de una cadena UTF-8 (puntero + longitud). Los literales son &\'static str. Equivale a std::string_view.','Borrowed view of a UTF-8 string (pointer + length). Literals are &\'static str. Equivalent to std::string_view.'),
+G('UTF-8','data','Codificación de las cadenas de Rust. No se indexa por posición (s[0]) porque un carácter puede ocupar varios bytes: se usa chars() o bytes().','Encoding of Rust strings. You cannot index by position (s[0]) because a character may span several bytes: use chars() or bytes().'),
+G('Slice','data','Vista de una secuencia contigua, &[T], como puntero + longitud, sin ser dueña. Se crea con &v[1..3].','View of a contiguous sequence, &[T], as pointer + length, owning nothing. Created with &v[1..3].'),
+G('Vec','data','Array dinámico en el heap con crecimiento amortizado, el std::vector de Rust. vec![1, 2, 3] lo crea.','Dynamic heap array with amortized growth, Rust std::vector. vec![1, 2, 3] creates it.'),
+G('HashMap','data','Mapa hash con claves únicas. El hasher por defecto (SipHash) resiste ataques de colisión. Se usa con la Entry API.','Hash map with unique keys. The default hasher (SipHash) resists collision attacks. Used with the Entry API.'),
+G('HashSet','data','Conjunto sin duplicados basado en hash. Es un HashMap<T, ()> por dentro.','Duplicate-free set based on hashing. It is a HashMap<T, ()> inside.'),
+G('BTreeMap','data','Mapa ordenado por clave basado en B-tree. Permite recorrer en orden y consultar rangos.','Key-ordered map based on a B-tree. Allows in-order iteration and range queries.'),
+G('VecDeque','data','Cola doble con buffer circular: push y pop rápidos por ambos extremos.','Double-ended queue with a ring buffer: fast push and pop at both ends.'),
+G('BinaryHeap','data','Cola de prioridad (max-heap). Con std::cmp::Reverse se convierte en min-heap.','Priority queue (max-heap). With std::cmp::Reverse it becomes a min-heap.'),
+G('Entry API','data','map.entry(clave).or_insert(valor) inserta solo si no existe y devuelve una referencia mutable. Evita buscar la clave dos veces.','map.entry(key).or_insert(value) inserts only if absent and returns a mutable reference. Avoids looking the key up twice.'),
+G('Closure','data','Función anónima con sintaxis |x| x + 1 que captura variables de su entorno. Es el lambda de Rust.','Anonymous function with |x| x + 1 syntax that captures variables from its environment. Rust lambda.'),
+G('Fn / FnMut / FnOnce','data','Los tres traits de closures: Fn solo lee lo capturado, FnMut lo modifica, FnOnce lo consume y solo se puede llamar una vez.','The three closure traits: Fn only reads captured values, FnMut modifies them, FnOnce consumes them and can be called only once.'),
+G('Iterator','data','Trait con un método next() que devuelve Option<Item>. Da acceso a decenas de adaptadores como map, filter y zip.','Trait with a next() method returning Option<Item>. Gives access to dozens of adapters like map, filter and zip.'),
+G('Iterator adapter','data','Método que transforma un iterador en otro (map, filter, take, enumerate, zip, rev). No hace trabajo hasta que se consume.','Method that turns one iterator into another (map, filter, take, enumerate, zip, rev). Does no work until consumed.'),
+G('collect','data','Consume un iterador y construye una colección (Vec, HashMap, String, Result<Vec<_>, _>) según el tipo pedido.','Consumes an iterator and builds a collection (Vec, HashMap, String, Result<Vec<_>, _>) depending on the requested type.'),
+G('Lazy evaluation','data','Los iteradores no hacen nada hasta que un consumidor (collect, sum, for) los recorre. Así se fusionan en un solo bucle.','Iterators do nothing until a consumer (collect, sum, for) drives them. That way they fuse into a single loop.'),
+G('IntoIterator','data','Trait que permite usar algo en un for. Una colección ofrece tres formas: iter() (&T), iter_mut() (&mut T) e into_iter() (T).','Trait that allows using something in a for loop. A collection offers three forms: iter() (&T), iter_mut() (&mut T) and into_iter() (T).'),
+G('Zero-cost abstraction','data','Principio de diseño: las abstracciones (iteradores, generics, closures) compilan a código tan rápido como el escrito a mano.','Design principle: abstractions (iterators, generics, closures) compile to code as fast as hand-written code.'),
+
+/* ===== err ===== */
+G('Option','err','Enum Some(T) o None. Reemplaza al null: el compilador te obliga a manejar la ausencia. Es el std::optional de Rust.','Enum Some(T) or None. Replaces null: the compiler forces you to handle absence. Rust std::optional.'),
+G('Result','err','Enum Ok(T) o Err(E) para operaciones que pueden fallar. Es parecido a std::expected y no se puede ignorar sin aviso.','Enum Ok(T) or Err(E) for operations that can fail. Similar to std::expected and cannot be ignored without a warning.'),
+G('? operator','err','Operador postfijo que desenvuelve un Ok o Some y, si hay Err o None, retorna ese error de inmediato (convirtiéndolo con From).','Postfix operator that unwraps Ok or Some and, on Err or None, returns that error immediately (converting it via From).'),
+G('panic!','err','Aborta el hilo actual con un mensaje cuando ocurre un bug irrecuperable. No es un mecanismo normal de error: para eso está Result.','Aborts the current thread with a message when an unrecoverable bug happens. It is not a normal error mechanism: that is what Result is for.'),
+G('unwrap / expect','err','Sacan el valor de un Option o Result y hacen panic si no hay. Aceptables en prototipos y tests; en producción se prefiere ?.','Extract the value from an Option or Result and panic if absent. Fine in prototypes and tests; in production prefer ?.'),
+G('Error propagation','err','Pasar el error al llamador en vez de manejarlo localmente, normalmente con ?. Es la forma idiomática de componer funciones que fallan.','Passing the error to the caller instead of handling it locally, usually with ?. The idiomatic way to compose functions that fail.'),
+G('Box<dyn Error>','err','Tipo de error genérico que acepta cualquier error. Cómodo en main y prototipos, pero pierde información de tipo.','Generic error type that accepts any error. Convenient in main and prototypes, but loses type information.'),
+G('thiserror','err','Crate con una macro derive para definir tipos de error propios con #[error("...")]. Recomendado para librerías.','Crate with a derive macro to define custom error types with #[error("...")]. Recommended for libraries.'),
+G('anyhow','err','Crate con un tipo de error dinámico (anyhow::Error) y .context() para añadir información. Recomendado para aplicaciones.','Crate with a dynamic error type (anyhow::Error) and .context() to add information. Recommended for applications.'),
+G('match','err','Expresión que compara un valor contra patrones y ejecuta la rama que encaja. Debe ser exhaustiva.','Expression that compares a value against patterns and runs the matching arm. It must be exhaustive.'),
+G('Pattern matching','err','Comparar y desestructurar valores según su forma: enums, tuplas, structs, slices, rangos y literales.','Comparing and destructuring values by shape: enums, tuples, structs, slices, ranges and literals.'),
+G('if let','err','Atajo de match para un solo patrón: if let Some(x) = opt { ... }. Con edition 2024 admite cadenas con &&.','Shorthand for match with a single pattern: if let Some(x) = opt { ... }. With edition 2024 it supports chains with &&.'),
+G('let else','err','Forma let Some(x) = opt else { return; }; que desestructura y obliga a salir si el patrón no encaja. Mantiene el camino feliz sin anidar.','Form let Some(x) = opt else { return; }; that destructures and forces an exit if the pattern fails. Keeps the happy path unnested.'),
+G('Exhaustiveness','err','Garantía de que un match cubre todas las variantes posibles. Si añades una variante al enum, el compilador marca todos los match incompletos.','Guarantee that a match covers every possible variant. If you add a variant to an enum, the compiler flags every incomplete match.'),
+G('Match guard','err','Condición extra en una rama de match: Some(n) if n > 5 => .... Los guards no cuentan para la exhaustividad.','Extra condition on a match arm: Some(n) if n > 5 => .... Guards do not count toward exhaustiveness.'),
+G('Binding @','err','Permite dar nombre al valor mientras se comprueba un patrón: n @ 1..=9 captura el número y a la vez exige que esté en el rango.','Lets you name the value while checking a pattern: n @ 1..=9 captures the number and requires it to be in range.'),
+G('Or-pattern','err','Combinar patrones con | en una misma rama: 1 | 2 | 3 => ... También funciona anidado dentro de otros patrones.','Combine patterns with | in a single arm: 1 | 2 | 3 => ... Also works nested inside other patterns.'),
+
+/* ===== conc ===== */
+G('Thread','conc','Hilo del sistema operativo, creado con std::thread::spawn. Devuelve un JoinHandle para esperar su resultado.','OS thread, created with std::thread::spawn. Returns a JoinHandle to wait for its result.'),
+G('Fearless concurrency','conc','Lema de Rust: el sistema de tipos impide los data races en compilación, así que se puede paralelizar con confianza.','Rust motto: the type system prevents data races at compile time, so you can parallelize with confidence.'),
+G('Data race','conc','Dos hilos acceden a la misma memoria a la vez, al menos uno escribe y no hay sincronización. En Rust seguro no compila.','Two threads access the same memory at once, at least one writes and there is no synchronization. In safe Rust it does not compile.'),
+G('Send','conc','Marker trait: el valor puede moverse a otro hilo. Rc no lo es; Arc sí. Se implementa automáticamente.','Marker trait: the value can be moved to another thread. Rc is not; Arc is. Implemented automatically.'),
+G('Sync','conc','Marker trait: &T se puede compartir entre hilos. Un tipo es Sync si &T es Send. Cell y RefCell no lo son.','Marker trait: &T can be shared across threads. A type is Sync if &T is Send. Cell and RefCell are not.'),
+G('Mutex','conc','Exclusión mutua que envuelve el dato (Mutex<T>) y entrega acceso con lock(). El guard libera el lock al caer. Con Arc se comparte entre hilos.','Mutual exclusion that wraps the data (Mutex<T>) and gives access through lock(). The guard releases the lock on drop. With Arc it is shared across threads.'),
+G('RwLock','conc','Lock con muchos lectores o un solo escritor. Útil cuando se lee mucho más de lo que se escribe.','Lock with many readers or a single writer. Useful when reads far outnumber writes.'),
+G('Atomic','conc','Tipos (AtomicUsize, AtomicBool) con operaciones indivisibles sin lock. Requieren elegir un Ordering de memoria.','Types (AtomicUsize, AtomicBool) with indivisible operations and no lock. They require choosing a memory Ordering.'),
+G('Channel (mpsc)','conc','Canal de mensajes entre hilos: múltiples productores, un consumidor. Se pasa la propiedad del valor enviado.','Message channel between threads: multiple producers, one consumer. Ownership of the sent value is passed along.'),
+G('Deadlock','conc','Dos hilos esperan locks que el otro tiene. Rust no lo impide, solo evita los data races. Se mitiga con orden consistente de locks.','Two threads wait for locks the other holds. Rust does not prevent it, only data races. Mitigated with a consistent lock order.'),
+G('rayon','conc','Crate de paralelismo de datos: cambiar .iter() por .par_iter() reparte el trabajo entre hilos con work stealing.','Data-parallelism crate: swapping .iter() for .par_iter() spreads work across threads with work stealing.'),
+G('Scoped threads','conc','std::thread::scope permite hilos que toman prestadas variables locales, porque se garantiza que terminan antes del fin del scope.','std::thread::scope allows threads that borrow local variables, because they are guaranteed to finish before the scope ends.'),
+G('async / await','conc','async fn devuelve un Future. .await espera su resultado cediendo el hilo a otras tareas mientras tanto.','async fn returns a Future. .await waits for its result, yielding the thread to other tasks meanwhile.'),
+G('Future','conc','Trait que representa un valor que estará disponible después. Es perezoso: no hace nada hasta ser sondeado con poll.','Trait representing a value that will be available later. It is lazy: it does nothing until polled.'),
+G('Runtime','conc','Ejecutor que sondea los Futures. Rust no incluye uno: se elige (Tokio, smol, async-std o Embassy en embebido).','Executor that polls Futures. Rust ships none: you choose one (Tokio, smol, async-std or Embassy on embedded).'),
+G('Tokio','conc','El runtime async más usado: planificador multihilo, timers, red, canales y sincronización. Base de axum, reqwest y sqlx.','The most used async runtime: multithreaded scheduler, timers, networking, channels and synchronization. Foundation of axum, reqwest and sqlx.'),
+G('Pin','conc','Envoltorio que impide mover un valor en memoria. Hace falta porque un Future generado puede contener referencias a sí mismo.','Wrapper that prevents moving a value in memory. Needed because a generated Future can hold references to itself.'),
+G('Waker','conc','Mecanismo con el que un Future avisa al runtime de que ya puede avanzar, para que lo sondee de nuevo en vez de hacer polling constante.','Mechanism by which a Future tells the runtime it can make progress, so it is polled again instead of busy-polling.'),
+G('spawn','conc','tokio::spawn lanza un Future como tarea independiente. Requiere que sea Send y \'static.','tokio::spawn launches a Future as an independent task. Requires it to be Send and \'static.'),
+G('select!','conc','Macro que espera varios Futures a la vez y continúa con el primero que termine, cancelando el resto.','Macro that waits on several Futures at once and continues with the first to finish, cancelling the rest.'),
+G('Stream','conc','El Iterator del mundo async: produce valores a lo largo del tiempo, consumidos con while let Some(x) = stream.next().await.','The async-world Iterator: produces values over time, consumed with while let Some(x) = stream.next().await.'),
+G('Async closure','conc','Closure async || {} estable desde Rust 1.85. Puede tomar prestado de su entorno y devolver un Future, cosa que || async {} no permitía.','Closure async || {} stable since Rust 1.85. It can borrow from its environment and return a Future, which || async {} did not allow.'),
+G('Function coloring','conc','Efecto de que una función async solo se puede esperar desde otra async, dividiendo el código en dos mundos.','Effect where an async function can only be awaited from another async one, splitting code into two worlds.'),
+G('Blocking in async','conc','Llamar código bloqueante (I/O síncrono, CPU pesada) dentro de una tarea async congela el hilo del runtime. Se resuelve con spawn_blocking.','Calling blocking code (synchronous I/O, heavy CPU) inside an async task freezes the runtime thread. Solved with spawn_blocking.'),
+G('Cancellation safety','conc','Propiedad de un Future que se puede descartar a medias (por ejemplo en select!) sin perder datos ni dejar estado inconsistente.','Property of a Future that can be dropped halfway (for example in select!) without losing data or leaving inconsistent state.'),
+
+/* ===== tool ===== */
+G('rustup','tool','Instalador y gestor de toolchains: instala Rust, cambia entre stable, beta y nightly, y añade targets como wasm32.','Installer and toolchain manager: installs Rust, switches between stable, beta and nightly, and adds targets like wasm32.'),
+G('Cargo','tool','Gestor de paquetes y herramienta de build de Rust. Comandos clave: new, check, build, run, test, doc, add.','Rust package manager and build tool. Key commands: new, check, build, run, test, doc, add.'),
+G('Cargo.toml','tool','Manifiesto del proyecto: nombre, versión, edition, dependencias y features. Cargo.lock fija las versiones exactas resueltas.','Project manifest: name, version, edition, dependencies and features. Cargo.lock pins the exact resolved versions.'),
+G('crate','tool','Unidad de compilación: un binario o una librería. También se llama crate a cada paquete publicado en crates.io.','Compilation unit: a binary or a library. Each package published on crates.io is also called a crate.'),
+G('Package','tool','Uno o más crates descritos por un Cargo.toml. Puede tener como mucho un crate de librería y varios binarios.','One or more crates described by a Cargo.toml. It may have at most one library crate and several binaries.'),
+G('Workspace','tool','Conjunto de paquetes que comparten Cargo.lock y carpeta target. Útil para dividir un proyecto grande en crates.','Set of packages sharing Cargo.lock and the target folder. Useful to split a large project into crates.'),
+G('Edition','tool','Versión del lenguaje que se activa por crate para cambios no retrocompatibles (2015, 2018, 2021, 2024). La 2024 se estabilizó con Rust 1.85.','Language version enabled per crate for non-backwards-compatible changes (2015, 2018, 2021, 2024). Edition 2024 was stabilized with Rust 1.85.'),
+G('crates.io','tool','Registro oficial de paquetes de Rust. cargo add y cargo publish trabajan contra él.','Official Rust package registry. cargo add and cargo publish work against it.'),
+G('docs.rs','tool','Sitio que compila y publica automáticamente la documentación de cada crate de crates.io.','Site that automatically builds and publishes the documentation of every crate on crates.io.'),
+G('blessed.rs','tool','Lista curada por la comunidad de los crates recomendados por categoría. Buen punto de partida para elegir librerías.','Community-curated list of recommended crates by category. A good starting point to choose libraries.'),
+G('Feature flag','tool','Compilación condicional por crate declarada en Cargo.toml, que permite activar o desactivar partes de una librería (por ejemplo tokio con features = ["full"]).','Per-crate conditional compilation declared in Cargo.toml, letting you enable or disable parts of a library (for example tokio with features = ["full"]).'),
+G('rustfmt','tool','Formateador oficial (cargo fmt). Elimina discusiones de estilo y se verifica en CI con --check.','Official formatter (cargo fmt). Ends style debates and is verified in CI with --check.'),
+G('clippy','tool','Linter oficial (cargo clippy) con cientos de sugerencias de estilo, rendimiento y errores comunes.','Official linter (cargo clippy) with hundreds of style, performance and common-bug suggestions.'),
+G('rust-analyzer','tool','Servidor de lenguaje (LSP) que da autocompletado, tipos inferidos en línea y refactors en VS Code y otros editores.','Language server (LSP) that provides completion, inline inferred types and refactors in VS Code and other editors.'),
+G('cargo audit','tool','Revisa Cargo.lock contra la base de avisos de seguridad RustSec para detectar dependencias vulnerables.','Checks Cargo.lock against the RustSec advisory database to detect vulnerable dependencies.'),
+G('Release profile','tool','cargo build --release activa optimizaciones. En [profile.release] se ajustan opt-level, lto y codegen-units.','cargo build --release enables optimizations. In [profile.release] you tune opt-level, lto and codegen-units.'),
+G('MSRV','tool','Minimum Supported Rust Version: la versión más antigua del compilador con la que un crate promete compilar (campo rust-version).','Minimum Supported Rust Version: the oldest compiler version a crate promises to build with (rust-version field).'),
+G('Unit test','tool','Función con #[test] dentro del mismo archivo, normalmente en un módulo #[cfg(test)]. Se corre con cargo test.','Function with #[test] in the same file, usually in a #[cfg(test)] module. Run with cargo test.'),
+G('Integration test','tool','Test en la carpeta tests/ que usa tu crate como un usuario externo, solo con su API pública.','Test in the tests/ folder that uses your crate as an external user would, only through its public API.'),
+G('Doc-test','tool','Ejemplo de código dentro de un comentario /// que cargo test compila y ejecuta. Mantiene la documentación correcta.','Code example inside a /// comment that cargo test compiles and runs. Keeps documentation correct.'),
+G('assert!','tool','Macros assert!, assert_eq! y assert_ne! que hacen panic si la condición falla. Base de los tests.','Macros assert!, assert_eq! and assert_ne! that panic if the condition fails. The base of tests.'),
+G('cfg(test)','tool','Atributo de compilación condicional: el código solo se compila al correr tests. Típico para el módulo tests.','Conditional-compilation attribute: the code is only compiled when running tests. Typical for the tests module.'),
+G('criterion','tool','Crate de benchmarks estadísticos que mide rendimiento con detección de regresiones.','Statistical benchmarking crate that measures performance with regression detection.'),
+G('cargo expand','tool','Subcomando que muestra el código resultante tras expandir las macros. Ideal para entender derive y macro_rules!.','Subcommand that shows the resulting code after macro expansion. Ideal for understanding derive and macro_rules!.'),
+
+/* ===== adv ===== */
+G('unsafe','adv','Bloque que permite 5 operaciones que el compilador no puede verificar, como desreferenciar punteros crudos. La responsabilidad pasa al programador.','Block that allows 5 operations the compiler cannot verify, like dereferencing raw pointers. Responsibility shifts to the programmer.'),
+G('Raw pointer','adv','Punteros *const T y *mut T sin garantías de validez. Crearlos es seguro, desreferenciarlos requiere unsafe.','Pointers *const T and *mut T with no validity guarantees. Creating them is safe, dereferencing them requires unsafe.'),
+G('Undefined behavior (Rust)','adv','Estado al que se llega solo con unsafe incorrecto (puntero inválido, data race, valor ilegal). Rust seguro no puede producirlo.','State reached only through incorrect unsafe (invalid pointer, data race, illegal value). Safe Rust cannot produce it.'),
+G('Miri','adv','Intérprete que ejecuta tu código detectando comportamiento indefinido, como accesos fuera de límites o violaciones de aliasing, en tests con unsafe.','Interpreter that runs your code detecting undefined behavior, like out-of-bounds accesses or aliasing violations, in tests with unsafe.'),
+G('FFI','adv','Foreign Function Interface: llamar código de otros lenguajes, normalmente C, mediante extern "C".','Foreign Function Interface: calling code from other languages, normally C, via extern "C".'),
+G('repr(C)','adv','Atributo que fuerza la disposición de memoria de un struct al estilo de C, necesario para pasar datos por FFI.','Attribute forcing a struct memory layout to C style, required to pass data over FFI.'),
+G('bindgen','adv','Herramienta que genera automáticamente bindings de Rust a partir de headers de C (y algo de C++).','Tool that automatically generates Rust bindings from C headers (and some C++).'),
+G('cxx','adv','Crate para interoperar Rust y C++ de forma segura, con una definición compartida de la interfaz y tipos como std::string y Vec.','Crate for safe Rust and C++ interop, with a shared interface definition and support for types like std::string and Vec.'),
+G('Macro (Rust)','adv','Código que genera código en compilación. Se invocan con ! (println!, vec!) y operan sobre tokens, no sobre texto.','Code that generates code at compile time. Invoked with ! (println!, vec!) and operate on tokens, not text.'),
+G('macro_rules!','adv','Macros declarativas: se definen con reglas de pattern matching sobre tokens. Higiénicas y sin necesidad de un crate aparte.','Declarative macros: defined with pattern-matching rules over tokens. Hygienic and need no separate crate.'),
+G('Procedural macro','adv','Macro que es una función de Rust sobre un flujo de tokens, definida en un crate propio. Hay tres tipos: derive, atributo y function-like.','Macro that is a Rust function over a token stream, defined in its own crate. Three kinds: derive, attribute and function-like.'),
+G('Derive macro','adv','Macro procedural tras #[derive(...)] que genera una implementación de un trait. Ejemplos: Serialize, Deserialize, Error.','Procedural macro behind #[derive(...)] that generates a trait implementation. Examples: Serialize, Deserialize, Error.'),
+G('Attribute','adv','Metadato con #[...] o #![...] que modifica un elemento: #[test], #[derive], #[cfg], #[inline], #[tokio::main].','Metadata with #[...] or #![...] that modifies an item: #[test], #[derive], #[cfg], #[inline], #[tokio::main].'),
+G('cfg','adv','Compilación condicional según plataforma, feature o profile, por ejemplo #[cfg(target_arch = "wasm32")].','Conditional compilation by platform, feature or profile, for example #[cfg(target_arch = "wasm32")].'),
+G('no_std','adv','Modo sin librería estándar para embebidos y kernels: solo core y, opcionalmente, alloc.','Mode without the standard library for embedded and kernels: only core and optionally alloc.'),
+G('const fn','adv','Función que puede evaluarse en compilación para inicializar const y static.','Function that can be evaluated at compile time to initialize const and static.'),
+G('MaybeUninit','adv','Envoltorio para memoria no inicializada de forma controlada, sin crear valores ilegales. Reemplaza al antiguo mem::uninitialized.','Wrapper for controlled uninitialized memory, without creating illegal values. Replaces the old mem::uninitialized.'),
+
+/* ===== dom ===== */
+G('serde','dom','Framework de serialización y deserialización. Con #[derive(Serialize, Deserialize)] pasas structs a JSON, TOML y más, vía serde_json y similares.','Serialization and deserialization framework. With #[derive(Serialize, Deserialize)] you convert structs to JSON, TOML and more, via serde_json and others.'),
+G('axum','dom','Framework web sobre Tokio, hyper y tower. Rutas tipadas, extractores y middleware. Es la elección por defecto para APIs nuevas.','Web framework on Tokio, hyper and tower. Typed routing, extractors and middleware. The default choice for new APIs.'),
+G('reqwest','dom','Cliente HTTP ergonómico, async por defecto, con soporte JSON y TLS.','Ergonomic HTTP client, async by default, with JSON and TLS support.'),
+G('clap','dom','Librería para parsear argumentos de línea de comandos, con derive para definirlos como un struct.','Library to parse command-line arguments, with derive to define them as a struct.'),
+G('tracing','dom','Framework de logs estructurados y spans para código async, con tracing-subscriber para formatear la salida.','Framework for structured logs and spans for async code, with tracing-subscriber to format output.'),
+G('sqlx','dom','Acceso async a bases de datos (Postgres, MySQL, SQLite) con consultas SQL verificadas en compilación.','Async database access (Postgres, MySQL, SQLite) with SQL queries checked at compile time.'),
+G('WebAssembly','dom','Formato binario que corre en el navegador (y fuera de él) a velocidad casi nativa. Rust lo compila con el target wasm32.','Binary format that runs in the browser (and outside) at near-native speed. Rust compiles to it with the wasm32 target.'),
+G('wasm32 target','dom','Targets como wasm32-unknown-unknown (navegador con wasm-bindgen) y wasm32-wasip1 (WASI). Se añaden con rustup target add.','Targets like wasm32-unknown-unknown (browser with wasm-bindgen) and wasm32-wasip1 (WASI). Added with rustup target add.'),
+G('wasm-bindgen','dom','Herramienta y crate que generan el pegamento entre Rust y JavaScript, incluidos tipos TypeScript, con #[wasm_bindgen].','Tool and crate that generate the Rust and JavaScript glue, including TypeScript types, via #[wasm_bindgen].'),
+G('wasm-pack','dom','Herramienta que compila a WebAssembly, ejecuta wasm-bindgen y empaqueta el resultado como paquete npm.','Tool that builds to WebAssembly, runs wasm-bindgen and packages the result as an npm package.'),
+G('web-sys','dom','Bindings de Rust a las APIs del navegador (DOM, Canvas, fetch, WebGPU) para usar desde WebAssembly. js-sys cubre los objetos globales de JS.','Rust bindings to browser APIs (DOM, Canvas, fetch, WebGPU) for use from WebAssembly. js-sys covers JS global objects.'),
+G('wgpu','dom','API de gráficos en Rust basada en WebGPU. Corre sobre Vulkan, Metal, D3D12 y OpenGL, y en navegador sobre WebGPU o WebGL2.','Rust graphics API based on WebGPU. Runs over Vulkan, Metal, D3D12 and OpenGL, and in the browser over WebGPU or WebGL2.'),
+G('WGSL','dom','WebGPU Shading Language: el lenguaje de shaders de WebGPU, que es el que se escribe en wgpu.','WebGPU Shading Language: the WebGPU shader language, which is what you write in wgpu.'),
+G('naga','dom','Traductor de shaders dentro de wgpu: convierte entre WGSL, SPIR-V, GLSL, HLSL y MSL.','Shader translator inside wgpu: converts between WGSL, SPIR-V, GLSL, HLSL and MSL.'),
+G('Bevy','dom','Motor de juegos de datos con arquitectura ECS escrito en Rust, basado en wgpu. Alternativa open source a Unity o Unreal.','Data-driven ECS game engine written in Rust, based on wgpu. Open-source alternative to Unity or Unreal.'),
+G('ECS','dom','Entity Component System: patrón donde entidades son ids, componentes son datos y sistemas son funciones que procesan componentes.','Entity Component System: pattern where entities are ids, components are data and systems are functions that process components.'),
+G('winit','dom','Crate para crear ventanas y manejar eventos de entrada multiplataforma. Es el compañero habitual de wgpu.','Crate to create windows and handle cross-platform input events. The usual companion of wgpu.'),
+G('Tauri','dom','Framework para apps de escritorio y móviles con backend en Rust y frontend web (React, Vue, etc.). Alternativa más ligera que Electron.','Framework for desktop and mobile apps with a Rust backend and web frontend (React, Vue, etc.). A lighter alternative to Electron.'),
+G('MCP','dom','Model Context Protocol: estándar para que asistentes de IA usen herramientas, recursos y prompts expuestos por servidores externos.','Model Context Protocol: standard for AI assistants to use tools, resources and prompts exposed by external servers.'),
+G('rmcp','dom','SDK oficial de Rust para MCP: construye servidores o clientes, con macros #[tool] y transportes stdio y Streamable HTTP.','Official Rust SDK for MCP: build servers or clients, with #[tool] macros and stdio and Streamable HTTP transports.'),
+G('Streamable HTTP','dom','Transporte de MCP sobre HTTP para servidores remotos, junto al transporte stdio para procesos locales.','MCP transport over HTTP for remote servers, alongside the stdio transport for local processes.'),
+G('schemars','dom','Crate que genera JSON Schema desde tus tipos de Rust. rmcp lo usa para describir los parámetros de cada herramienta.','Crate that generates JSON Schema from your Rust types. rmcp uses it to describe each tool parameters.'),
+G('SWC / Biome / Oxc','dom','Herramientas del ecosistema JavaScript escritas en Rust (transpilador, formateador, linter, bundler). Muestran por qué Rust se ve en tu día a día frontend.','JavaScript ecosystem tools written in Rust (transpiler, formatter, linter, bundler). They show why Rust appears in your day-to-day frontend work.'),
+G('Candle','dom','Framework de machine learning minimalista en Rust, de Hugging Face, para ejecutar modelos sin Python.','Minimalist machine learning framework in Rust, from Hugging Face, to run models without Python.'),
+G('Polars','dom','Librería de DataFrames en Rust, muy rápida, con API para Python. Alternativa a pandas.','Very fast DataFrame library in Rust, with a Python API. Alternative to pandas.'),
+G('Leptos / Yew / Dioxus','dom','Frameworks de UI web en Rust compilados a WebAssembly, con componentes y reactividad similares a React.','Rust web UI frameworks compiled to WebAssembly, with components and reactivity similar to React.'),
+G('Rustlings','dom','Colección de ejercicios pequeños con errores de compilación que debes arreglar. Se corre en tu terminal y complementa a The Book.','Collection of small exercises with compile errors you must fix. Runs in your terminal and complements The Book.')
+];
+
+/* ---------- Syntax cheatsheet ---------- */
+const SGROUPS=[
+ {id:'basic',color:'#4f9cf9',name:{es:'Fundamentos',en:'Basics'}},
+ {id:'own',color:'#f59e42',name:{es:'Ownership',en:'Ownership'}},
+ {id:'types',color:'#c078f0',name:{es:'Tipos y traits',en:'Types and traits'}},
+ {id:'err',color:'#ef6b6b',name:{es:'Errores',en:'Errors'}},
+ {id:'data',color:'#e8c547',name:{es:'Datos e iteradores',en:'Data and iterators'}},
+ {id:'conc',color:'#52c48a',name:{es:'Concurrencia',en:'Concurrency'}},
+ {id:'mod',color:'#3fc1c9',name:{es:'Módulos y Cargo',en:'Modules and Cargo'}},
+ {id:'adv',color:'#d98ab5',name:{es:'Macros y unsafe',en:'Macros and unsafe'}},
+ {id:'dom',color:'#9aa7ff',name:{es:'WASM y MCP',en:'WASM and MCP'}}
+];
+/* Y(id, group, [title es, en], lang, code, [note es, en], cppCode, chk) ; chk: 'file' | 'main' | null */
+const Y=(id,g,t,lang,code,n,cpp,chk)=>({id,g,t,lang,code,n,cpp:cpp||'',chk:chk||null});
+const SYNTAX=[
+Y('hello','basic',['Hola mundo y println!','Hello world and println!'],'rust',String.raw`fn main() {
+    let name = "Rust";
+    println!("Hello, {name}!");      // inline variable in the format string
+    println!("{} + {} = {}", 1, 2, 3);
+    println!("{:?} {:#?}", (1, "a"), vec![1, 2]); // Debug / pretty Debug
+    println!("{:>8.2}|{:<5}|{:^7}", 3.14159, "ab", "mid"); // pad/align
+}`,['println! es una macro (lleva !). {} usa Display, {:?} usa Debug. Puedes poner el nombre de la variable dentro de las llaves.','println! is a macro (note the !). {} uses Display, {:?} uses Debug. You can put the variable name inside the braces.'],
+String.raw`#include <iostream>
+int main() {
+    std::string name = "C++";
+    std::cout << "Hello, " << name << "!\n";
+}`,'file'),
+Y('vars','basic',['Variables, constantes y shadowing','Variables, constants and shadowing'],'rust',String.raw`let x = 5;               // immutable
+let mut y = 10;          // mutable
+y += 1;
+const MAX_USERS: u32 = 100;   // type required, UPPER_CASE
+let x = x * 2;           // shadowing: a new binding, may even change type
+let x = x.to_string();   // now x is a String
+let big: u64 = 1_000_000;     // underscores for readability
+let pi = 3.14_f32;
+let ch = 'R';            // char is 4 bytes (a Unicode scalar)
+let ok: bool = true;
+println!("{x} {y} {MAX_USERS} {big} {pi} {ch} {ok}");`,['let es inmutable por defecto. mut abre la mutabilidad. Shadowing crea otra variable con el mismo nombre, no la muta.','let is immutable by default. mut opts in to mutability. Shadowing creates another variable with the same name; it does not mutate.'],
+String.raw`const auto x = 5;       // immutable
+int y = 10;
+y += 1;
+constexpr uint32_t MAX_USERS = 100;`,'main'),
+Y('tuples','basic',['Tuplas, arrays y slices','Tuples, arrays and slices'],'rust',String.raw`let t: (i32, f64, bool) = (1, 2.5, true);
+let (a, b, c) = t;            // destructuring
+let first = t.0;
+let arr = [1, 2, 3, 4, 5];    // [i32; 5], fixed size, on the stack
+let zeros = [0u8; 8];         // [value; len]
+let slice: &[i32] = &arr[1..3];   // view of elements 1 and 2
+println!("{a} {b} {c} {first} {} {} {:?}", zeros.len(), arr[0], slice);`,['Las tuplas mezclan tipos; los arrays tienen un solo tipo y tamaño fijo. Un slice (&[T]) es una vista de una parte, sin copiar.','Tuples mix types; arrays have one type and a fixed size. A slice (&[T]) is a view of part of it, with no copy.'],
+String.raw`std::tuple<int,double,bool> t{1, 2.5, true};
+auto [a, b, c] = t;
+std::array<int,5> arr{1,2,3,4,5};
+std::span<int> slice(arr.data()+1, 2);`,'main'),
+Y('flow','basic',['Control de flujo','Control flow'],'rust',String.raw`let n = 7;
+let kind = if n % 2 == 0 { "even" } else { "odd" };   // if is an expression
+for i in 0..3 { println!("{i}"); }                    // 0, 1, 2
+for i in (0..=3).rev() { println!("{i}"); }           // 3, 2, 1, 0
+let mut count = 0;
+let found = loop {
+    count += 1;
+    if count == 5 { break count * 10; }               // break with a value
+};
+'outer: for a in 0..3 {
+    for b in 0..3 {
+        if a * b == 2 { break 'outer; }               // labeled break
+    }
+}
+while count > 0 { count -= 1; }
+println!("{kind} {found}");`,['No hay paréntesis en las condiciones y las llaves son obligatorias. if y loop devuelven valor. No existe el for de tres partes de C: se itera con rangos o iteradores.','Conditions take no parentheses and braces are required. if and loop return values. There is no three-part C for: you iterate with ranges or iterators.'],
+String.raw`const char* kind = (n % 2 == 0) ? "even" : "odd";
+for (int i = 0; i < 3; ++i) { /* ... */ }`,'main'),
+Y('fn','basic',['Funciones','Functions'],'rust',String.raw`fn add(a: i32, b: i32) -> i32 {
+    a + b                      // no semicolon: this is the return value
+}
+
+fn greet(name: &str) {         // no -> means it returns ()
+    println!("Hi {name}");
+}
+
+fn divide(a: i32, b: i32) -> Option<i32> {
+    if b == 0 { return None; } // early return needs 'return'
+    Some(a / b)
+}
+
+fn main() {
+    greet("Ana");
+    println!("{} {:?}", add(2, 3), divide(6, 0));
+}`,['La última expresión sin punto y coma es el resultado. Los tipos de parámetros y retorno siempre se escriben. No hay sobrecarga ni argumentos por defecto.','The last expression without a semicolon is the result. Parameter and return types are always written. There is no overloading or default arguments.'],
+String.raw`int add(int a, int b) { return a + b; }
+void greet(std::string_view name);
+std::optional<int> divide(int a, int b);`,'file'),
+Y('struct','basic',['Struct e impl','Struct and impl'],'rust',String.raw`#[derive(Debug, Clone)]
+struct Point { x: f32, y: f32 }
+
+impl Point {
+    fn new(x: f32, y: f32) -> Self { Self { x, y } }                    // associated fn (constructor)
+    fn len(&self) -> f32 { (self.x * self.x + self.y * self.y).sqrt() } // read-only method
+    fn scale(&mut self, k: f32) { self.x *= k; self.y *= k; }           // mutating method
+    fn into_tuple(self) -> (f32, f32) { (self.x, self.y) }              // consumes self
+}
+
+fn main() {
+    let mut p = Point::new(3.0, 4.0);
+    p.scale(2.0);
+    println!("{:?} {}", p, p.len());
+    let t = p.into_tuple();         // p is moved, cannot be used after this
+    println!("{:?}", t);
+}`,['Los datos (struct) y los métodos (impl) se separan. &self, &mut self y self indican si el método lee, modifica o consume el valor. No hay constructores especiales: new es solo una convención.','Data (struct) and methods (impl) are separate. &self, &mut self and self say whether the method reads, mutates or consumes the value. There are no special constructors: new is just a convention.'],
+String.raw`class Point {
+ public:
+  Point(float x, float y) : x(x), y(y) {}
+  float len() const { return std::sqrt(x*x + y*y); }
+  void scale(float k) { x *= k; y *= k; }
+ private:
+  float x, y;
+};`,'file'),
+Y('enum','basic',['Enums con datos y match','Enums with data and match'],'rust',String.raw`enum Shape {
+    Circle(f64),
+    Rect { w: f64, h: f64 },
+    Unit,
+}
+
+fn area(s: &Shape) -> f64 {
+    match s {
+        Shape::Circle(r) => std::f64::consts::PI * r * r,
+        Shape::Rect { w, h } => w * h,
+        Shape::Unit => 0.0,
+    }                                   // must cover every variant
+}
+
+fn main() {
+    println!("{}", area(&Shape::Rect { w: 2.0, h: 3.0 }));
+    let _ = (Shape::Circle(1.0), Shape::Unit);
+}`,['Cada variante puede cargar sus propios datos. match es exhaustivo: si agregas una variante, el compilador te marca todos los lugares que debes actualizar.','Each variant can carry its own data. match is exhaustive: if you add a variant, the compiler points to every place to update.'],
+String.raw`using Shape = std::variant<Circle, Rect, Unit>;
+double area(const Shape& s) {
+    return std::visit(overloaded{
+        [](const Circle& c) { return M_PI * c.r * c.r; },
+        [](const Rect& r)   { return r.w * r.h; },
+        [](const Unit&)     { return 0.0; }}, s);
+}`,'file'),
+Y('option','basic',['Option, if let y let else','Option, if let and let else'],'rust',String.raw`fn first_even(v: &[i32]) -> Option<i32> {
+    v.iter().copied().find(|n| n % 2 == 0)
+}
+
+fn main() {
+    let nums = [1, 3, 4];
+    if let Some(n) = first_even(&nums) { println!("found {n}"); }
+
+    let Some(n) = first_even(&nums) else { return; };   // leave early if no match
+    println!("n = {n}");
+
+    match first_even(&[1, 3]) {
+        Some(n) if n > 10 => println!("big"),          // match guard
+        Some(n) => println!("{n}"),
+        None => println!("none"),
+    }
+    let age = 25;
+    let label = match age { 0..=12 => "kid", 13..=19 => "teen", _ => "adult" };
+    println!("{label}");
+}`,['Option reemplaza a null. if let maneja un solo caso; let else extrae o sale, sin anidar. Los rangos y guards viven dentro de match.','Option replaces null. if let handles a single case; let else extracts or exits, with no nesting. Ranges and guards live inside match.'],
+String.raw`std::optional<int> first_even(std::span<const int> v);
+if (auto n = first_even(nums)) { /* use *n */ }`,'file'),
+
+Y('move','own',['Move, Copy y Clone','Move, Copy and Clone'],'rust',String.raw`let s1 = String::from("hi");
+let s2 = s1;             // MOVE: s1 is no longer valid
+// println!("{s1}");     // error[E0382]: borrow of moved value: ` + '`s1`' + String.raw`
+let s3 = s2.clone();     // explicit deep copy
+let n1 = 5;
+let n2 = n1;             // i32 is Copy: both stay valid
+println!("{s2} {s3} {n1} {n2}");
+
+fn take(s: String) { println!("{s}"); }
+let name = String::from("Ana");
+take(name);              // ownership moves into the function
+// take(name);           // error: value used after move`,['Asignar o pasar por valor un tipo que no es Copy lo mueve. Para seguir usando el original, presta con & o clona de forma explícita.','Assigning or passing a non-Copy type by value moves it. To keep using the original, borrow with & or clone explicitly.'],
+String.raw`std::string s1 = "hi";
+std::string s2 = std::move(s1);  // s1 is "valid but unspecified"
+std::cout << s1;                 // compiles, no error`,'main'),
+Y('borrow','own',['Referencias: &T y &mut T','References: &T and &mut T'],'rust',String.raw`fn length(s: &str) -> usize { s.len() }        // shared borrow (read)
+fn shout(s: &mut String) { s.push('!'); }      // exclusive borrow (write)
+
+fn main() {
+    let mut s = String::from("hola");
+    let n = length(&s);        // lend, keep ownership
+    shout(&mut s);             // lend mutably
+    println!("{s} {n}");
+}`,['Pasa &x para prestar sin mover. Puedes tener muchas &T o una sola &mut T, nunca ambas a la vez. Prefiere &str sobre &String en parámetros.','Pass &x to lend without moving. You can have many &T or a single &mut T, never both at once. Prefer &str over &String in parameters.'],
+String.raw`size_t length(const std::string& s);   // const T&
+void shout(std::string& s);             // T&`,'file'),
+Y('borrowerr','own',['Errores típicos del borrow checker','Typical borrow checker errors'],'rust',String.raw`let mut v = vec![1, 2, 3];
+let first = &v[0];       // shared borrow starts
+// v.push(4);            // error[E0502]: cannot borrow ` + '`v`' + String.raw` as mutable
+println!("{first}");     // last use: the borrow ends here (NLL)
+v.push(4);               // OK now
+
+let r1 = &mut v;
+// let r2 = &mut v;      // error[E0499]: second mutable borrow
+r1.push(5);
+
+// Fix idea: copy the value you need, or end the borrow earlier
+let first_copy = v[0];
+v.push(first_copy);`,['Cuando falla, corre rustc --explain E0502 (o el código que veas) para ver una explicación con ejemplos. El borrow termina en su último uso, no al final del bloque.','When it fails, run rustc --explain E0502 (or the code you see) for an explanation with examples. A borrow ends at its last use, not at the end of the block.'],
+String.raw`auto& first = v[0];
+v.push_back(4);   // may reallocate: 'first' dangles (UB) and compiles fine`,'main'),
+Y('lifetime','own',['Lifetimes','Lifetimes'],'rust',String.raw`fn longest<'a>(a: &'a str, b: &'a str) -> &'a str {
+    if a.len() >= b.len() { a } else { b }
+}
+
+struct Parser<'a> { input: &'a str }           // a struct that borrows data
+
+impl<'a> Parser<'a> {
+    fn first_word(&self) -> &str {             // elided: tied to &self
+        self.input.split(' ').next().unwrap_or("")
+    }
+}
+
+fn main() {
+    let s1 = String::from("long string");
+    let res;
+    {
+        let s2 = String::from("xyz");
+        res = longest(s1.as_str(), s2.as_str());
+        println!("{res}");                     // OK: used while s2 is alive
+    }
+    let p = Parser { input: "hello world" };
+    println!("{}", p.first_word());
+}`,['\'a no cambia cuánto vive nada: solo le explica al compilador cómo se relacionan las referencias. Si no logras que compile, devuelve un String dueño.','\'a does not change how long anything lives: it only tells the compiler how references relate. If it will not compile, return an owned String.'],
+'','file'),
+Y('smart','own',['Box, Rc, Arc, RefCell y Mutex','Box, Rc, Arc, RefCell and Mutex'],'rust',String.raw`use std::cell::RefCell;
+use std::rc::Rc;
+use std::sync::{Arc, Mutex};
+
+fn main() {
+    let b = Box::new(5);                              // heap, single owner
+    let shared = Rc::new(RefCell::new(vec![1, 2]));   // shared, single thread
+    let other = Rc::clone(&shared);                   // +1 ref count, no deep copy
+    other.borrow_mut().push(3);                       // borrow rules checked at runtime
+    println!("{} {:?} {}", b, shared.borrow(), Rc::strong_count(&shared));
+
+    let counter = Arc::new(Mutex::new(0));            // shared across threads
+    *counter.lock().unwrap() += 1;
+    println!("{}", counter.lock().unwrap());
+}`,['Box<T> es unique_ptr, Rc<T> es shared_ptr de un hilo y Arc<T> es shared_ptr atómico. El Mutex envuelve el dato que protege, así no puedes olvidar el lock.','Box<T> is unique_ptr, Rc<T> is single-thread shared_ptr and Arc<T> is atomic shared_ptr. The Mutex wraps the data it protects, so you cannot forget the lock.'],
+String.raw`auto b = std::make_unique<int>(5);
+auto shared = std::make_shared<std::vector<int>>(std::vector{1, 2});
+std::mutex m; int counter = 0;   // mutex and data are separate`,'file'),
+
+Y('generics','types',['Generics y trait bounds','Generics and trait bounds'],'rust',String.raw`use std::fmt::Display;
+
+fn largest<T: PartialOrd + Copy>(items: &[T]) -> T {
+    let mut m = items[0];
+    for &i in items { if i > m { m = i; } }
+    m
+}
+
+fn show_all<T>(items: &[T]) where T: Display {      // same bound, 'where' style
+    for i in items { println!("{i}"); }
+}
+
+struct Wrapper<T> { value: T }
+
+fn main() {
+    println!("{}", largest(&[3, 9, 2]));
+    show_all(&["a", "b"]);
+    let w = Wrapper { value: 1.5 };
+    let n = "42".parse::<i32>().unwrap();           // turbofish picks the type
+    println!("{} {n}", w.value);
+}`,['Los bounds (T: Trait) se declaran en la firma, no se descubren al instanciar como en los templates de C++. Por eso los errores son cortos y claros.','Bounds (T: Trait) are declared in the signature, not discovered at instantiation like C++ templates. That is why errors are short and clear.'],
+String.raw`template <typename T> requires std::totally_ordered<T>
+T largest(std::span<const T> items);`,'file'),
+Y('traits','types',['Traits, impl Trait y dyn Trait','Traits, impl Trait and dyn Trait'],'rust',String.raw`trait Animal {
+    fn name(&self) -> String;
+    fn speak(&self) -> String {                      // default method
+        format!("{} makes a sound", self.name())
+    }
+}
+
+struct Dog;
+struct Cat;
+impl Animal for Dog { fn name(&self) -> String { "Dog".into() } }
+impl Animal for Cat {
+    fn name(&self) -> String { "Cat".into() }
+    fn speak(&self) -> String { "Meow".into() }      // override
+}
+
+fn intro(a: &impl Animal) { println!("{}", a.speak()); }   // static dispatch (generic)
+
+fn main() {
+    intro(&Dog);
+    let zoo: Vec<Box<dyn Animal>> = vec![Box::new(Dog), Box::new(Cat)];  // dynamic dispatch
+    for a in &zoo { println!("{}", a.speak()); }
+}`,['impl Trait y los generics se resuelven en compilación (rápidos). dyn Trait usa vtable y permite colecciones heterogéneas, como las clases base de C++.','impl Trait and generics are resolved at compile time (fast). dyn Trait uses a vtable and allows heterogeneous collections, like C++ base classes.'],
+String.raw`struct Animal { virtual ~Animal() = default;
+    virtual std::string name() const = 0;
+    virtual std::string speak() const; };
+struct Dog : Animal { std::string name() const override; };
+std::vector<std::unique_ptr<Animal>> zoo;`,'file'),
+Y('derive','types',['derive, Display y From','derive, Display and From'],'rust',String.raw`use std::fmt;
+
+#[derive(Debug, Clone, PartialEq, Default)]
+struct User { name: String, age: u32 }
+
+impl fmt::Display for User {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{} ({})", self.name, self.age)
+    }
+}
+
+impl From<(&str, u32)> for User {
+    fn from((name, age): (&str, u32)) -> Self {
+        User { name: name.to_string(), age }
+    }
+}
+
+fn main() {
+    let u: User = ("Ana", 30).into();     // From gives you Into for free
+    println!("{u} {:?} {}", u, u == User::default());
+}`,['#[derive] genera implementaciones de traits comunes sin escribirlas. Display es para texto de usuario; implementar From te da Into gratis.','#[derive] generates common trait implementations for you. Display is for user-facing text; implementing From gives you Into for free.'],
+'','file'),
+
+Y('result','err',['Result y el operador ?','Result and the ? operator'],'rust',String.raw`use std::{fs, io};
+use std::num::ParseIntError;
+
+fn read_number(path: &str) -> Result<i32, Box<dyn std::error::Error>> {
+    let text = fs::read_to_string(path)?;     // io::Error is returned early if it fails
+    let n = text.trim().parse::<i32>()?;      // ParseIntError too
+    Ok(n)
+}
+
+fn parse(s: &str) -> Result<i32, ParseIntError> { s.parse() }
+
+fn main() -> Result<(), io::Error> {
+    match parse("12x") {
+        Ok(n) => println!("{n}"),
+        Err(e) => println!("bad number: {e}"),
+    }
+    if let Err(e) = read_number("missing.txt") { println!("{e}"); }
+    let v: Vec<i32> = "1,2,3".split(',').map(|s| s.parse().unwrap()).collect();
+    println!("{:?}", v);
+    Ok(())
+}`,['? es "si hay error, retórnalo ya". Reemplaza try/catch. unwrap hace panic: úsalo solo en pruebas o cuando un fallo sea un bug.','? means "if there is an error, return it now". It replaces try/catch. unwrap panics: use it only in tests or when a failure is a bug.'],
+String.raw`std::expected<int, std::error_code> read_number(const std::string& p);
+// or exceptions: try { ... } catch (const std::exception& e) { ... }`,'file'),
+Y('errors2','err',['Errores propios: thiserror y anyhow','Custom errors: thiserror and anyhow'],'rust',String.raw`// Cargo.toml: thiserror = "2"   anyhow = "1"
+use anyhow::{Context, Result};
+use thiserror::Error;
+
+#[derive(Debug, Error)]
+enum ConfigError {
+    #[error("config file not found: {0}")]
+    NotFound(String),
+    #[error("invalid port")]
+    BadPort(#[from] std::num::ParseIntError),   // enables ? conversion
+}
+
+fn parse_port(s: &str) -> Result<u16, ConfigError> {
+    Ok(s.parse()?)                               // ParseIntError -> ConfigError via From
+}
+
+fn run() -> Result<()> {                         // anyhow::Result in application code
+    let port = parse_port("80").context("reading port")?;
+    println!("{port}");
+    Ok(())
+}`,['Para librerías, define un enum de errores con thiserror. Para aplicaciones, usa anyhow::Result y .context() para añadir contexto. Revisa en docs.rs la versión actual de cada crate.','For libraries, define an error enum with thiserror. For applications, use anyhow::Result and .context() to add context. Check docs.rs for the current version of each crate.'],
+'',null),
+
+Y('strings','data',['Strings: String y &str','Strings: String and &str'],'rust',String.raw`let s = String::from("héllo");     // owned, growable, UTF-8
+let view: &str = &s;               // borrowed view (deref coercion)
+let lit: &'static str = "literal"; // lives in the program binary
+let n_bytes = s.len();             // bytes, not chars: 6
+let n_chars = s.chars().count();   // 5
+let up = s.to_uppercase();
+let joined = format!("{s}-{lit}");
+let first3: String = s.chars().take(3).collect();
+// s[0]  does not compile: UTF-8 chars have variable width
+println!("{view} {n_bytes} {n_chars} {up} {joined} {first3}");`,['Usa &str en los parámetros de función y String cuando necesites ser dueño. No se indexa por posición: usa chars(), bytes() o rangos de bytes válidos.','Use &str in function parameters and String when you need ownership. You cannot index by position: use chars(), bytes() or valid byte ranges.'],
+String.raw`std::string s = "hello";
+std::string_view view = s;
+auto c = s[0];   // fine in C++ (bytes)`,'main'),
+Y('collections','data',['Vec, HashMap y HashSet','Vec, HashMap and HashSet'],'rust',String.raw`use std::collections::{HashMap, HashSet};
+
+fn main() {
+    let mut v: Vec<i32> = Vec::new();
+    v.push(1);
+    let mut v2 = vec![3, 1, 2];
+    v2.sort();
+
+    let mut counts: HashMap<String, u32> = HashMap::new();
+    for w in "a b a c b a".split_whitespace() {
+        *counts.entry(w.to_string()).or_insert(0) += 1;   // Entry API: insert if missing
+    }
+    let uniq: HashSet<_> = v2.iter().collect();
+    if let Some(n) = counts.get("a") { println!("{n}"); }
+    println!("{:?} {:?} {}", v, v2, uniq.len());
+}`,['v[i] hace panic si el índice no existe; v.get(i) devuelve Option. entry().or_insert() evita buscar la clave dos veces.','v[i] panics if the index does not exist; v.get(i) returns an Option. entry().or_insert() avoids looking up the key twice.'],
+String.raw`std::unordered_map<std::string, uint32_t> counts;
+counts[w] += 1;`,'file'),
+Y('iter','data',['Closures e iteradores','Closures and iterators'],'rust',String.raw`let nums = vec![1, 2, 3, 4, 5, 6];
+let total: i32 = nums.iter().filter(|n| *n % 2 == 0).map(|n| n * n).sum();
+let strs: Vec<String> = nums.iter().map(|n| format!("#{n}")).collect();
+
+let factor = 3;
+let triple = |x: i32| x * factor;          // Fn: borrows 'factor'
+let mut log = Vec::new();
+let mut push = |x| log.push(x);            // FnMut: mutates captured state
+push(1);
+let name = String::from("Ana");
+let owned = move || println!("{name}");    // move: takes ownership of 'name'
+owned();
+println!("{total} {} {} {:?}", strs.len(), triple(4), log);
+
+for (i, n) in nums.iter().enumerate().skip(1).step_by(2) {
+    println!("{i}: {n}");
+}`,['Los iteradores son perezosos: nada corre hasta collect, sum o un for. iter() presta (&T), iter_mut() presta mutable y into_iter() consume la colección.','Iterators are lazy: nothing runs until collect, sum or a for loop. iter() borrows (&T), iter_mut() borrows mutably and into_iter() consumes the collection.'],
+String.raw`auto total = std::ranges::fold_left(
+    nums | std::views::filter([](int n){ return n % 2 == 0; })
+         | std::views::transform([](int n){ return n * n; }), 0, std::plus{});`,'main'),
+
+Y('threads','conc',['Hilos, Arc<Mutex> y canales','Threads, Arc<Mutex> and channels'],'rust',String.raw`use std::sync::{mpsc, Arc, Mutex};
+use std::thread;
+
+fn main() {
+    let counter = Arc::new(Mutex::new(0));
+    let mut handles = vec![];
+    for _ in 0..4 {
+        let c = Arc::clone(&counter);
+        handles.push(thread::spawn(move || {          // move: the closure owns 'c'
+            *c.lock().unwrap() += 1;
+        }));
+    }
+    for h in handles { h.join().unwrap(); }
+    println!("total = {}", *counter.lock().unwrap());
+
+    let (tx, rx) = mpsc::channel();                   // message passing
+    thread::spawn(move || { tx.send("hello from thread").unwrap(); });
+    println!("{}", rx.recv().unwrap());
+}`,['Si intentas compartir un Rc o mutar sin Mutex entre hilos, el compilador se niega (Send/Sync). Para paralelismo de datos, prueba el crate rayon con par_iter().','If you try to share an Rc or mutate without a Mutex across threads, the compiler refuses (Send/Sync). For data parallelism, try the rayon crate with par_iter().'],
+String.raw`std::mutex m; int counter = 0;
+std::vector<std::thread> ts;
+for (int i = 0; i < 4; ++i)
+    ts.emplace_back([&]{ std::lock_guard g(m); ++counter; });`,'file'),
+Y('async','conc',['async/await con Tokio','async/await with Tokio'],'rust',String.raw`// Cargo.toml: tokio = { version = "1", features = ["full"] }
+use tokio::time::{sleep, Duration};
+
+async fn fetch(id: u32) -> u32 {
+    sleep(Duration::from_millis(100)).await;        // yields to the runtime
+    id * 2
+}
+
+#[tokio::main]
+async fn main() {
+    let (a, b) = tokio::join!(fetch(1), fetch(2));  // both run concurrently
+    let task = tokio::spawn(async move { fetch(3).await });
+    println!("{a} {b} {}", task.await.unwrap());
+}`,['Llamar a una async fn no ejecuta nada: devuelve un Future perezoso que avanza con .await. Nunca bloquees el hilo del runtime con código síncrono pesado.','Calling an async fn runs nothing: it returns a lazy Future that advances on .await. Never block the runtime thread with heavy synchronous code.'],
+'',null),
+Y('rust2024','conc',['Novedades útiles: let chains y async closures','Handy new features: let chains and async closures'],'rust',String.raw`fn main() {
+    let a = Some(3);
+    let b: Result<i32, ()> = Ok(4);
+    if let Some(x) = a && let Ok(y) = b && x < y {   // let chains (edition 2024)
+        println!("{x} < {y}");
+    }
+    let _make = async |n: u32| n + 1;                // async closure (Rust 1.85+)
+}`,['Las let chains requieren edition = "2024" en Cargo.toml. Las async closures (async || {}) llegaron con Rust 1.85 y pueden tomar prestado de su entorno.','Let chains require edition = "2024" in Cargo.toml. Async closures (async || {}) arrived with Rust 1.85 and can borrow from their environment.'],
+'','file'),
+
+Y('modules','mod',['Módulos y visibilidad','Modules and visibility'],'rust',String.raw`mod geometry {
+    pub struct Circle { pub r: f64 }
+    impl Circle {
+        pub fn area(&self) -> f64 { std::f64::consts::PI * self.r * self.r }
+    }
+    pub mod units {
+        pub const PI_ISH: f64 = 3.14;
+        pub fn double(x: f64) -> f64 { super::helper(x) * 2.0 }   // super:: = parent module
+    }
+    fn helper(x: f64) -> f64 { x }       // private to 'geometry'
+}
+
+use geometry::{units, Circle};
+
+fn main() {
+    let c = Circle { r: 2.0 };
+    println!("{} {} {}", c.area(), units::double(1.5), units::PI_ISH);
+}`,['Todo es privado por defecto: pub abre el acceso. En proyectos reales cada mod suele ser un archivo (geometry.rs) o carpeta. No hay headers ni forward declarations.','Everything is private by default: pub opens access. In real projects each mod is usually a file (geometry.rs) or folder. There are no headers or forward declarations.'],
+String.raw`namespace geometry { class Circle { /* ... */ }; }
+// plus a .h and a .cpp per module`,'file'),
+Y('cargo','mod',['Comandos de Cargo y rustup','Cargo and rustup commands'],'sh',String.raw`cargo new hello && cd hello       # new binary project (cargo new --lib for a library)
+cargo check                       # type-check only: very fast, use it all day
+cargo run                         # build and run (debug)
+cargo run --release               # optimized build
+cargo test                        # unit, integration and doc tests
+cargo fmt                         # format
+cargo clippy -- -D warnings       # lints as errors (use in CI)
+cargo add serde --features derive # add a dependency
+cargo tree                        # dependency tree
+cargo doc --open                  # build and open docs
+rustup update                     # update the toolchain
+rustup target add wasm32-unknown-unknown
+rustc --explain E0382             # explain an error code`,['cargo check es la costumbre más útil: te da los errores del compilador sin generar el binario. En CI: fmt --check, clippy y test.','cargo check is the most useful habit: it gives compiler errors without producing a binary. In CI: fmt --check, clippy and test.'],
+'',null),
+Y('cargotoml','mod',['Cargo.toml típico','Typical Cargo.toml'],'toml',String.raw`[package]
+name = "hello"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+anyhow = "1"
+
+[profile.release]
+opt-level = 3
+lto = true`,['edition fija la versión del lenguaje del crate. Las versiones usan SemVer: "1" acepta 1.x.y compatibles. Cargo.lock guarda las versiones exactas.','edition sets the crate language version. Versions use SemVer: "1" accepts compatible 1.x.y. Cargo.lock stores the exact versions.'],
+'',null),
+
+Y('macro','adv',['macro_rules! y atributos','macro_rules! and attributes'],'rust',String.raw`macro_rules! square_all {
+    ($($x:expr),* $(,)?) => { vec![$($x * $x),*] };
+}
+
+#[derive(Debug)]          // attribute: derive macro
+#[allow(dead_code)]       // attribute: silence a lint
+struct Config { port: u16 }
+
+#[cfg(target_os = "linux")]
+fn platform() -> &'static str { "linux" }
+#[cfg(not(target_os = "linux"))]
+fn platform() -> &'static str { "other" }
+
+fn main() {
+    let v = square_all![1, 2, 3];
+    println!("{:?} {} {:?}", v, platform(), Config { port: 80 });
+}`,['Las macros se invocan con ! y los atributos con #[ ]. cargo expand muestra el código que genera una macro.','Macros are invoked with ! and attributes with #[ ]. cargo expand shows the code a macro generates.'],
+String.raw`#define SQUARE(x) ((x) * (x))   // text substitution, not hygienic`,'file'),
+Y('unsafe','adv',['unsafe, punteros crudos y FFI','unsafe, raw pointers and FFI'],'rust',String.raw`use std::ffi::c_int;
+
+unsafe extern "C" {
+    fn abs(x: c_int) -> c_int;          // a function from the C library
+}
+
+#[repr(C)]                              // C-compatible layout
+struct Vec2 { x: f32, y: f32 }
+
+fn main() {
+    let r = unsafe { abs(-3) };         // calling foreign code is unsafe
+    let n = 10;
+    let p = &n as *const i32;           // creating a raw pointer is safe
+    let v = unsafe { *p };              // dereferencing it is not
+    let _ = Vec2 { x: 0.0, y: 0.0 };
+    println!("{r} {v}");
+}`,['unsafe no apaga el compilador: solo habilita 5 operaciones extra. Mantén los bloques unsafe pequeños y envuélvelos en una API segura. Para C++ de verdad, mira los crates cxx y bindgen.','unsafe does not turn the compiler off: it only enables 5 extra operations. Keep unsafe blocks small and wrap them in a safe API. For real C++, look at the cxx and bindgen crates.'],
+String.raw`extern "C" int abs(int);`,'file'),
+
+Y('wasm','dom',['WebAssembly con wasm-bindgen','WebAssembly with wasm-bindgen'],'rust',String.raw`// Cargo.toml: [lib] crate-type = ["cdylib"]   wasm-bindgen = "0.2"
+use wasm_bindgen::prelude::*;
+
+#[wasm_bindgen]
+pub fn fibonacci(n: u32) -> u64 {
+    let (mut a, mut b) = (0u64, 1u64);
+    for _ in 0..n { (a, b) = (b, a + b); }
+    a
+}
+
+#[wasm_bindgen]
+pub struct Counter { n: u32 }
+
+#[wasm_bindgen]
+impl Counter {
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> Counter { Counter { n: 0 } }
+    pub fn inc(&mut self) -> u32 { self.n += 1; self.n }
+}`,['Compila con wasm-pack build --target web. Ojo: un u64 de Rust llega a JavaScript como BigInt. Las clases exportadas necesitan .free() desde JS cuando ya no se usan.','Build with wasm-pack build --target web. Careful: a Rust u64 reaches JavaScript as a BigInt. Exported classes need .free() from JS when no longer used.'],
+'',null),
+Y('wasmts','dom',['Usar el paquete wasm desde TypeScript','Using the wasm package from TypeScript'],'ts',String.raw`// after: wasm-pack build --target web
+import init, { fibonacci, Counter } from "./pkg/my_crate.js";
+
+await init();                          // loads and instantiates the .wasm
+console.log(fibonacci(40));            // bigint, e.g. 102334155n
+const c = new Counter();
+console.log(c.inc());
+c.free();                              // release Rust memory`,['wasm-bindgen genera también los tipos .d.ts, así tu app React o Three.js tiene autocompletado de la función Rust.','wasm-bindgen also emits .d.ts types, so your React or Three.js app gets autocomplete for the Rust function.'],
+'',null),
+Y('mcp','dom',['Dependencias para un servidor MCP (rmcp)','Dependencies for an MCP server (rmcp)'],'toml',String.raw`[dependencies]
+rmcp = { version = "3", features = ["server", "macros", "schemars", "transport-io"] }
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }`,['Features verificados en docs.rs: server, macros (#[tool]), schemars (JSON Schema de los parámetros) y transport-io (stdio). La API cambió entre versiones del SDK: sigue los ejemplos del repositorio oficial, github.com/modelcontextprotocol/rust-sdk.','Features verified on docs.rs: server, macros (#[tool]), schemars (JSON Schema for parameters) and transport-io (stdio). The API changed across SDK versions: follow the examples in the official repository, github.com/modelcontextprotocol/rust-sdk.'],
+'',null)
+];
+
+/* ---------- C++ to Rust bridge ---------- */
+const BRIDGE=[
+ ['std::unique_ptr<T>','Box<T>','Dueño único en el heap. Sin use-after-move.','Single owner on the heap. No use-after-move.'],
+ ['std::shared_ptr<T>','Rc<T> / Arc<T>','Rc en un hilo, Arc entre hilos. Son contadores, no GC.','Rc on one thread, Arc across threads. Counters, not a GC.'],
+ ['std::weak_ptr<T>','Weak<T>','Rompe ciclos de Rc/Arc.','Breaks Rc/Arc cycles.'],
+ ['std::vector<T>','Vec<T>','Array dinámico. v.get(i) en vez de v.at(i).','Dynamic array. v.get(i) instead of v.at(i).'],
+ ['std::array<T,N>','[T; N]','Tamaño fijo, vive en el stack.','Fixed size, lives on the stack.'],
+ ['std::span<T>','&[T] / &mut [T]','Vista contigua; el compilador vigila su validez.','Contiguous view; the compiler guards its validity.'],
+ ['std::string','String','UTF-8, dueño de su buffer.','UTF-8, owns its buffer.'],
+ ['std::string_view','&str','Vista prestada de texto UTF-8.','Borrowed UTF-8 text view.'],
+ ['std::unordered_map','HashMap<K,V>','Entry API en lugar de operator[].','Entry API instead of operator[].'],
+ ['std::map','BTreeMap<K,V>','Ordenado por clave.','Ordered by key.'],
+ ['std::optional<T>','Option<T>','Some(x) / None. Con match o ?.','Some(x) / None. With match or ?.'],
+ ['std::expected<T,E>','Result<T,E>','Ok / Err y el operador ?.','Ok / Err and the ? operator.'],
+ ['std::variant<A,B>','enum with data','Mucho más ergonómico; match exhaustivo.','Far more ergonomic; exhaustive match.'],
+ ['exceptions (throw / catch)','Result<T,E> / panic!','Errores esperados con Result; bugs con panic.','Expected errors with Result; bugs with panic.'],
+ ['class with virtual','trait + dyn Trait','Herencia de interfaz sin herencia de datos.','Interface inheritance without data inheritance.'],
+ ['implementation inheritance','composition + traits','Rust no tiene herencia de structs.','Rust has no struct inheritance.'],
+ ['template<typename T>','fn f<T: Trait>()','Los bounds van en la firma.','Bounds are in the signature.'],
+ ['concepts (requires)','trait bounds','Lo que concepts intentan, Rust lo tiene desde el inicio.','What concepts aim for, Rust has had from the start.'],
+ ['lambda [&](int x){}','|x| expr / move |x| expr','Captura por referencia o por move; Fn, FnMut, FnOnce.','Capture by reference or by move; Fn, FnMut, FnOnce.'],
+ ['destructor ~T()','impl Drop','Se llama al salir de scope. No puede llamarse a mano.','Runs when leaving scope. Cannot be called by hand.'],
+ ['std::move(x)','move by default','Pasar un valor por valor ya lo mueve.','Passing a value by value already moves it.'],
+ ['copy constructor','Clone / Copy','Explícito (.clone()) o implícito solo para tipos Copy.','Explicit (.clone()) or implicit only for Copy types.'],
+ ['const T&','&T','Préstamo compartido, validado por el borrow checker.','Shared borrow, validated by the borrow checker.'],
+ ['T&','&mut T','Préstamo exclusivo.','Exclusive borrow.'],
+ ['raw T*','*const T / *mut T','Solo se desreferencia en unsafe.','Only dereferenced in unsafe.'],
+ ['nullptr','None','No hay null: la ausencia es Option.','There is no null: absence is Option.'],
+ ['static_cast<T>(x)','x as T / T::from(x)','as para numéricos; From/TryFrom para conversiones seguras.','as for numerics; From/TryFrom for safe conversions.'],
+ ['constexpr','const / const fn','Evaluación en compilación.','Compile-time evaluation.'],
+ ['#define','macro_rules! / const','Macros higiénicas sobre tokens.','Hygienic macros over tokens.'],
+ ['namespace','mod','Un módulo por archivo o carpeta.','One module per file or folder.'],
+ ['#include and headers','use / mod','No hay headers ni declaraciones adelantadas.','No headers or forward declarations.'],
+ ['CMake / vcpkg / Conan','Cargo + crates.io','Una sola herramienta para build, deps, tests y docs.','One tool for build, deps, tests and docs.'],
+ ['Valgrind / ASan','borrow checker + Miri','Los bugs de memoria se bloquean en compilación; Miri revisa unsafe.','Memory bugs are blocked at compile time; Miri checks unsafe.'],
+ ['std::mutex + variable','Mutex<T>','El mutex envuelve el dato protegido.','The mutex wraps the protected data.'],
+ ['std::atomic<T>','AtomicU32, AtomicBool...','Con Ordering explícito.','With explicit Ordering.'],
+ ['std::async / coroutines','async/await + Tokio','Futures perezosos; el runtime es una librería.','Lazy Futures; the runtime is a library.'],
+ ['Emscripten','wasm-bindgen + wasm-pack','Genera pegamento JS/TS con tipos.','Generates typed JS/TS glue.'],
+ ['OpenGL / Vulkan','wgpu','API tipo WebGPU que corre nativa y en el navegador.','WebGPU-style API running native and in the browser.']
+];
+
+/* ---------- Study route and resources ---------- */
+const RES={
+ book:{n:'The Rust Programming Language ("The Book")',u:'https://doc.rust-lang.org/book/',d:['El libro oficial. Léelo en orden hasta el capítulo de concurrencia.','The official book. Read it in order up to the concurrency chapter.']},
+ rbe:{n:'Rust by Example',u:'https://doc.rust-lang.org/rust-by-example/',d:['Ejemplos ejecutables de cada concepto, ideales para consultar sintaxis.','Runnable examples of every concept, ideal to look up syntax.']},
+ rustlings:{n:'Rustlings',u:'https://github.com/rust-lang/rustlings',d:['Ejercicios pequeños con errores de compilación que debes arreglar.','Small exercises with compile errors you must fix.']},
+ comp:{n:'Comprehensive Rust (Google)',u:'https://google.github.io/comprehensive-rust/',d:['Curso de varios días pensado para quienes ya programan en C++ o Java.','Multi-day course designed for people who already code in C++ or Java.']},
+ mscpp:{n:'Rust Training for C and C++ Programmers (Microsoft)',u:'https://microsoft.github.io/RustTraining/c-cpp-book/',d:['Libro que mapea smart pointers, RAII y move semantics de C++ a Rust.','Book mapping C++ smart pointers, RAII and move semantics to Rust.']},
+ brown:{n:'C++ to Rust Phrasebook',u:'https://cel.cs.brown.edu/crp/',d:['Frases lado a lado: cómo se escribe en Rust cada patrón de C++.','Side by side phrases: how each C++ pattern is written in Rust.']},
+ jb:{n:'Rust vs C++ comparison (JetBrains)',u:'https://blog.jetbrains.com/rust/2025/12/16/rust-vs-cpp-comparison-for-2026/',d:['Tabla de diferencias clave entre ambos lenguajes.','Table of key differences between both languages.']},
+ pretz:{n:'Learning Rust in 2024 (pretzelhammer)',u:'https://github.com/pretzelhammer/rust-blog',d:['Ruta corta y directa. Su blog y su tour de traits de la stdlib son muy buenos.','A short, direct path. His blog and the tour of std traits are very good.']},
+ ed:{n:'Rust Edition Guide',u:'https://doc.rust-lang.org/edition-guide/',d:['Qué cambia en cada edition, incluida la 2024.','What changes in each edition, including 2024.']},
+ errs:{n:'Rust compiler error index',u:'https://doc.rust-lang.org/error_codes/',d:['Explicación de cada código de error (E0382, E0502...). También con rustc --explain.','Explanation of each error code (E0382, E0502...). Also via rustc --explain.']},
+ tokio:{n:'Tokio tutorial',u:'https://tokio.rs/tokio/tutorial',d:['Tutorial oficial de async con Tokio, incluye un mini Redis.','Official async tutorial with Tokio, including a mini Redis.']},
+ asyncbook:{n:'Async Rust: From Futures to Production (Microsoft)',u:'https://microsoft.github.io/RustTraining/async-book/',d:['Futures, Poll, Pin y runtimes explicados con calma.','Futures, Poll, Pin and runtimes explained patiently.']},
+ blessed:{n:'blessed.rs',u:'https://blessed.rs/crates',d:['Lista curada de los crates recomendados por categoría.','Curated list of recommended crates by category.']},
+ wgpuL:{n:'Learn Wgpu (sotrh)',u:'https://sotrh.github.io/learn-wgpu/',d:['Tutorial de wgpu desde la ventana hasta pipelines, también para web.','wgpu tutorial from the window to pipelines, also for the web.']},
+ wgpuD:{n:'wgpu on docs.rs',u:'https://docs.rs/wgpu',d:['Referencia de la API y notas para ejecutar en el navegador.','API reference and notes for running in the browser.']},
+ rmcp:{n:'rmcp (official Rust MCP SDK)',u:'https://github.com/modelcontextprotocol/rust-sdk',d:['Repositorio con ejemplos de servidores y clientes MCP en Rust.','Repository with MCP server and client examples in Rust.']}
+};
+const RES_GROUPS=[
+ {t:['Oficiales y práctica','Official and practice'],ids:['book','rbe','rustlings','errs','ed']},
+ {t:['Para quien viene de C++','For C++ developers'],ids:['mscpp','brown','comp','jb']},
+ {t:['Async y ecosistema','Async and ecosystem'],ids:['tokio','asyncbook','blessed','pretz']},
+ {t:['Tus dominios: gráficos, WASM, MCP','Your domains: graphics, WASM, MCP'],ids:['wgpuL','wgpuD','rmcp']}
+];
+const ROUTE=[
+ {w:1,sk:[1,2,3,6],
+  t:['Instalar, tipos y funciones','Install, types and functions'],
+  goals:[['Instalar con rustup y crear un proyecto con cargo new','Entender let, mut, shadowing y los tipos básicos','Escribir funciones con expresiones y devolver valores','Distinguir String de &str'],
+         ['Install with rustup and create a project with cargo new','Understand let, mut, shadowing and basic types','Write functions with expressions and return values','Tell String and &str apart']],
+  res:['book','rustlings'],
+  proj:['Conversor de temperatura por línea de comandos (lee argumentos con std::env::args).','Command-line temperature converter (read arguments with std::env::args).']},
+ {w:2,sk:[4,5,7],
+  t:['Structs, enums y ownership','Structs, enums and ownership'],
+  goals:[['Modelar datos con struct y enum','Dominar match, if let y let else','Entender move, Copy y Clone','Organizar código en módulos'],
+         ['Model data with struct and enum','Master match, if let and let else','Understand move, Copy and Clone','Organize code into modules']],
+  res:['book','rustlings','mscpp'],
+  proj:['Lista de tareas en memoria con un enum de comandos (Add, Done, List).','In-memory to-do list with a command enum (Add, Done, List).']},
+ {w:3,sk:[8,9,10],
+  t:['Borrowing, lifetimes y smart pointers','Borrowing, lifetimes and smart pointers'],
+  goals:[['Entender &T y &mut T y la regla de aliasing','Leer los errores E0382, E0499, E0502 y E0106 sin miedo','Anotar lifetimes simples','Usar Box, Rc, Arc y RefCell cuando hagan falta'],
+         ['Understand &T and &mut T and the aliasing rule','Read errors E0382, E0499, E0502 and E0106 without fear','Annotate simple lifetimes','Use Box, Rc, Arc and RefCell when needed']],
+  res:['book','errs','pretz'],
+  proj:['Contador de frecuencia de palabras de un archivo, con HashMap y referencias &str.','Word-frequency counter for a file, with HashMap and &str references.']},
+ {w:4,sk:[11,12,13,14],
+  t:['Generics, traits, iteradores y errores','Generics, traits, iterators and errors'],
+  goals:[['Escribir funciones genéricas con trait bounds','Implementar traits y usar impl Trait y dyn Trait','Encadenar iteradores en lugar de bucles con índice','Propagar errores con Result y ?'],
+         ['Write generic functions with trait bounds','Implement traits and use impl Trait and dyn Trait','Chain iterators instead of index loops','Propagate errors with Result and ?']],
+  res:['book','rbe','brown'],
+  proj:['Mini grep (capítulo 12 del libro) con un enum de error propio usando thiserror.','Mini grep (book chapter 12) with a custom error enum using thiserror.']},
+ {w:5,sk:[15,16,17,19],
+  t:['Tests, hilos y async','Tests, threads and async'],
+  goals:[['Escribir unit tests, integration tests y doc-tests','Compartir estado con Arc<Mutex<T>> y canales','Entender Future, .await y tokio::spawn','Pasar cargo fmt, clippy y test en CI'],
+         ['Write unit tests, integration tests and doc-tests','Share state with Arc<Mutex<T>> and channels','Understand Future, .await and tokio::spawn','Pass cargo fmt, clippy and test in CI']],
+  res:['book','tokio','asyncbook'],
+  proj:['Descargador concurrente de URLs con tokio, reqwest y serde, con tests y CI.','Concurrent URL fetcher with tokio, reqwest and serde, with tests and CI.']},
+ {w:6,sk:[20,21,22,23,24],
+  t:['Elige tu dominio','Pick your domain'],
+  goals:[['Opción A: módulo WASM con wasm-bindgen consumido desde React o Three.js','Opción B: un triángulo con wgpu y luego Learn Wgpu','Opción C: un servidor MCP con rmcp','Opción D: una API con axum, serde y sqlx'],
+         ['Option A: a WASM module with wasm-bindgen consumed from React or Three.js','Option B: a triangle with wgpu, then Learn Wgpu','Option C: an MCP server with rmcp','Option D: an API with axum, serde and sqlx']],
+  res:['wgpuL','wgpuD','rmcp','blessed'],
+  proj:['Un proyecto pequeño y publicable en GitHub. Reemplaza una pieza de C++ o JS de uno de tus proyectos por Rust.','A small project you can publish on GitHub. Replace one C++ or JS piece of one of your projects with Rust.']}
+];
+
+/* ---------- UI strings ---------- */
+const UI={
+es:{
+ h1:'Rust: mapa mental, glosario y sintaxis',
+ sub:'Ruta de aprendizaje con {s} skills, {g} términos y {y} snippets. Los ejemplos de Rust marcados como compilados se verificaron con rustc. Textos propios, basados en The Rust Book, Rust by Example y documentación oficial.',
+ tabMap:'Mapa mental',tabGl:'Glosario',tabSyn:'Sintaxis',tabBr:'C++ a Rust',tabQuiz:'Quiz',tabRoute:'Ruta',
+ detail:'Detalle',hint:'Selecciona un skill del mapa. Si tocas una rama, resalta sus skills. Los términos de abajo te llevan al glosario.',
+ study:'Qué estudiar',terms:'Términos del glosario',forYou:'Para ti:',centerSub:'{s} skills',
+ search:'Buscar término o definición (ej: borrow, trait, Pin)',
+ st:'Estado',cat:'Categoría',all:'Todos',allF:'Todas',
+ stPending:'Pendientes',stPrio:'Prioritarios',stDone:'Archivados',stAll:'Todos',
+ of:'de',terms_n:'términos',prio:'prioritarios',done:'archivados',
+ btnPrio:'Priorizar',btnPrioOn:'Prioritario',btnDone:'Ya lo sé',btnDoneOn:'Restaurar',
+ tPrio:'Marcar como prioritario',tPrioOn:'Quitar prioridad',tDone:'Ya lo conozco: archivar',tDoneOn:'Sacar del archivo',
+ empty:'No hay resultados con estos filtros.',
+ note:'Tus marcas (archivados, prioritarios y semanas hechas) se guardan en este navegador. Los prioritarios aparecen primero.',
+ synSearch:'Buscar en la sintaxis (ej: lifetime, match, Mutex)',synShowCpp:'Mostrar comparación con C++',synCopy:'Copiar',synCopied:'Copiado',
+ synOk:'compilado con rustc',synCrates:'usa crates externos: sin compilar aquí',synOther:'ejemplo',synCpp:'En C++',synRust:'En Rust',synEmpty:'No hay snippets con estos filtros.',
+ synNote:'Los comentarios del código están en inglés a propósito: es lo que verás en proyectos reales.',
+ brTitle:'Puente de C++ a Rust',brSub:'Para cada construcción de C++ que ya conoces, su equivalente más cercano en Rust y lo que cambia.',brSearch:'Buscar (ej: unique_ptr, template, Valgrind)',
+ brC:'C++',brR:'Rust',brN:'Qué cambia',
+ qTitle:'Quiz de términos',qSub:'Te doy una definición y eliges el término correcto. Los prioritarios salen con más frecuencia.',
+ qPool:'Conjunto',qPoolPending:'Pendientes',qPoolPrio:'Prioritarios',qPoolAll:'Todos',qCat:'Categoría',qLen:'Preguntas',
+ qAvail:'términos disponibles',qWeight:'Los prioritarios pesan 3 veces más.',qNoPool:'No hay términos con este filtro.',qStart:'Empezar',
+ qDone:'Quiz terminado',qStreak:'Mejor racha',qPerfect:'Perfecto, sin errores.',qMsgHi:'Muy bien. Repasa los que fallaste.',qMsgMid:'Vas bien. Prioriza los que fallaste.',qMsgLo:'Toca repasar el glosario con calma.',
+ qMissed:'Fallados',qAgain:'Otra vez',qPrioMissed:'Priorizar fallados',qSettings:'Ajustes',qQ:'Pregunta',qHits:'Aciertos',qRight:'Correcto',qWrongIs:'La respuesta era',qFinish:'Ver resultado',qNext:'Siguiente',
+ qKeys:'Atajos: 1 a 4 para responder, Enter para continuar.',
+ rtTitle:'Ruta de estudio de 6 semanas',rtSub:'Pensada para alguien que ya programa en C++ y TypeScript. Una hora diaria. Referencia: unas 20 a 30 horas de estudio dirigido llevan de principiante a principiante avanzado (pretzelhammer).',
+ rtWeek:'Semana',rtGoals:'Objetivos',rtRes:'Recursos',rtProject:'Proyecto',rtSkills:'Skills del mapa',rtMark:'Marcar semana como hecha',rtDone:'Semana hecha',
+ rtResources:'Todos los recursos',rtChap:'Los capítulos de The Book pueden cambiar de número según la edición: guíate por el título.'
+},
+en:{
+ h1:'Rust: mind map, glossary and syntax',
+ sub:'Learning path with {s} skills, {g} terms and {y} snippets. Rust examples marked as compiled were verified with rustc. Original texts, based on The Rust Book, Rust by Example and official documentation.',
+ tabMap:'Mind map',tabGl:'Glossary',tabSyn:'Syntax',tabBr:'C++ to Rust',tabQuiz:'Quiz',tabRoute:'Roadmap',
+ detail:'Details',hint:'Select a skill on the map. Clicking a branch highlights its skills. The terms below take you to the glossary.',
+ study:'What to study',terms:'Glossary terms',forYou:'For you:',centerSub:'{s} skills',
+ search:'Search term or definition (e.g. borrow, trait, Pin)',
+ st:'Status',cat:'Category',all:'All',allF:'All',
+ stPending:'Pending',stPrio:'Priority',stDone:'Archived',stAll:'All',
+ of:'of',terms_n:'terms',prio:'priority',done:'archived',
+ btnPrio:'Prioritize',btnPrioOn:'Priority',btnDone:'I know it',btnDoneOn:'Restore',
+ tPrio:'Mark as priority',tPrioOn:'Remove priority',tDone:'I already know it: archive',tDoneOn:'Take out of the archive',
+ empty:'No results match these filters.',
+ note:'Your marks (archived, priority and finished weeks) are saved in this browser. Priority terms are shown first.',
+ synSearch:'Search the syntax (e.g. lifetime, match, Mutex)',synShowCpp:'Show C++ comparison',synCopy:'Copy',synCopied:'Copied',
+ synOk:'compiled with rustc',synCrates:'uses external crates: not compiled here',synOther:'example',synCpp:'In C++',synRust:'In Rust',synEmpty:'No snippets match these filters.',
+ synNote:'Code comments are in English on purpose: that is what you will see in real projects.',
+ brTitle:'C++ to Rust bridge',brSub:'For each C++ construct you already know, its closest Rust equivalent and what changes.',brSearch:'Search (e.g. unique_ptr, template, Valgrind)',
+ brC:'C++',brR:'Rust',brN:'What changes',
+ qTitle:'Terms quiz',qSub:'I give you a definition and you pick the right term. Priority terms show up more often.',
+ qPool:'Set',qPoolPending:'Pending',qPoolPrio:'Priority',qPoolAll:'All',qCat:'Category',qLen:'Questions',
+ qAvail:'terms available',qWeight:'Priority terms weigh 3 times more.',qNoPool:'No terms match this filter.',qStart:'Start',
+ qDone:'Quiz finished',qStreak:'Best streak',qPerfect:'Perfect, no mistakes.',qMsgHi:'Very good. Review the ones you missed.',qMsgMid:'You are doing fine. Prioritize the ones you missed.',qMsgLo:'Time to go through the glossary slowly.',
+ qMissed:'Missed',qAgain:'Again',qPrioMissed:'Prioritize missed',qSettings:'Settings',qQ:'Question',qHits:'Correct',qRight:'Correct',qWrongIs:'The answer was',qFinish:'See result',qNext:'Next',
+ qKeys:'Shortcuts: 1 to 4 to answer, Enter to continue.',
+ rtTitle:'6-week study roadmap',rtSub:'Designed for someone who already codes in C++ and TypeScript. One hour a day. Reference: about 20 to 30 hours of guided study take you from beginner to advanced beginner (pretzelhammer).',
+ rtWeek:'Week',rtGoals:'Goals',rtRes:'Resources',rtProject:'Project',rtSkills:'Map skills',rtMark:'Mark week as done',rtDone:'Week done',
+ rtResources:'All resources',rtChap:'Chapter numbers in The Book may change between editions: go by the title.'
+}};
+
+/* ---------- State ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NS='http://www.w3.org/2000/svg';
+const KEY='rustmap.v1';
+let ST={lang:'es',done:[],prio:[],weeks:[],cpp:true};
+try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&typeof o==='object')ST=Object.assign(ST,o)}}catch(e){}
+const doneSet=new Set(ST.done),prioSet=new Set(ST.prio),weekSet=new Set(ST.weeks);
+function persist(){ST.done=[...doneSet];ST.prio=[...prioSet];ST.weeks=[...weekSet];try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+const L=()=>UI[ST.lang];
+const tr=o=>o[ST.lang];
+const fill=s=>s.replace('{s}',SKILLS.length).replace('{g}',GLOSS.length).replace('{y}',SYNTAX.length);
+const gIndex=Object.fromEntries(GLOSS.map(g=>[g.t,g]));
+const gcMap=Object.fromEntries(GCATS_DEF.map(c=>[c.id,c]));
+const gcColor=id=>gcMap[id].color,gcName=id=>gcMap[id].name[ST.lang];
+const defOf=g=>g[ST.lang];
+const catName=id=>catById[id].name[ST.lang];
+const skillOf=s=>({n:s.n,c:s.c,name:s.name[ST.lang==='es'?0:1],sum:s.sum[ST.lang==='es'?0:1],study:s.study[ST.lang==='es'?0:1],terms:s.terms,david:s.david?s.david[ST.lang==='es'?0:1]:''});
+const li=ST=>ST==='es'?0:1;
+
+/* ---------- Mind map ---------- */
+const svg=$('#svg');
+let selN=null;
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+const CX=650,CY=500;
+const CATPOS={lang:{cx:380,cy:270,out:225},own:{cx:920,cy:270,out:315},rob:{cx:380,cy:730,out:135},eco:{cx:920,cy:730,out:45}};
+function wrapLines(text,max){
+  const words=text.split(' ');const lines=[''];
+  words.forEach(w=>{const cur=lines[lines.length-1];if((cur+' '+w).trim().length<=max||!cur)lines[lines.length-1]=(cur+' '+w).trim();else lines.push(w)});
+  return lines;
+}
+function buildMap(){
+  svg.innerHTML='';svg.setAttribute('viewBox','0 0 1300 1000');
+  const gLinks=el('g',{},svg),gNodes=el('g',{},svg);
+  CATS.forEach(cat=>{
+    const pos=CATPOS[cat.id],cx=pos.cx,cy=pos.cy;
+    el('line',{x1:CX,y1:CY,x2:cx,y2:cy,class:'link','data-c':cat.id},gLinks);
+    const list=SKILLS.filter(s=>s.c===cat.id),n=list.length,span=165,R=n>=7?200:190;
+    list.forEach((s,i)=>{
+      const a=(pos.out+((n===1?0:i/(n-1))-0.5)*span)*Math.PI/180;
+      const x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
+      el('line',{x1:cx,y1:cy,x2:x,y2:y,class:'link','data-c':cat.id},gLinks);
+      const g=el('g',{class:'leaf','data-n':s.n,'data-c':cat.id,tabindex:0,role:'button'},gNodes);
+      el('circle',{cx:x,cy:y,r:8,fill:cat.color,stroke:'#0f1419'},g);
+      const cosA=Math.cos(a),sinA=Math.sin(a);
+      const anchor=cosA>=0?'start':'end',dx=cosA>=0?15:-15;
+      const lines=wrapLines(`${s.n}. ${s.name[li(ST.lang)]}`,19);
+      let dy=4-(lines.length-1)*7.5;if(Math.abs(sinA)>0.92)dy+=sinA>0?14:-14;
+      const t=el('text',{x:x+dx,y:y+dy,'text-anchor':anchor},g);
+      lines.forEach((ln,k)=>{const ts=document.createElementNS(NS,'tspan');ts.setAttribute('x',x+dx);if(k)ts.setAttribute('dy','15');ts.textContent=ln;t.appendChild(ts)});
+      g.addEventListener('click',()=>selectSkill(s.n));
+      g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectSkill(s.n)}});
+    });
+    const cg=el('g',{class:'cat','data-c':cat.id},gNodes);
+    el('circle',{cx,cy,r:56,fill:cat.color},cg);
+    const t=el('text',{x:cx,y:cy-2},cg);
+    cat.lines[ST.lang].forEach((l,i)=>{const s=document.createElementNS(NS,'tspan');s.setAttribute('x',cx);s.setAttribute('dy',i?'15':'0');s.textContent=l;t.appendChild(s)});
+    cg.addEventListener('click',()=>highlightCat(cat.id));
+  });
+  const c=el('g',{class:'center'},gNodes);
+  el('circle',{cx:CX,cy:CY,r:72},c);
+  el('text',{x:CX,y:CY+4},c).textContent='Rust';
+  el('text',{x:CX,y:CY+26,class:'sub'},c).textContent=L().centerSub.replace('{s}',SKILLS.length);
+  $('#legend').innerHTML=CATS.map(c=>`<span style="--k:${c.color}">${esc(catName(c.id))}</span>`).join('');
+}
+function highlightCat(id){
+  const on=svg.dataset.hl===id;svg.dataset.hl=on?'':id;
+  svg.querySelectorAll('[data-c]').forEach(n=>n.classList.toggle('dim',!on&&n.dataset.c!==id));
+}
+function renderSide(){
+  if(selN==null){$('#side').innerHTML=`<h2>${esc(L().detail)}</h2><p class="hint">${esc(L().hint)}</p>`;return}
+  const s=skillOf(SKILLS.find(x=>x.n===selN)),cat=catById[s.c];
+  svg.querySelectorAll('.leaf').forEach(l=>l.classList.toggle('sel',+l.dataset.n===selN));
+  const chips=(s.terms||[]).filter(t=>gIndex[t]).map(t=>{
+    const g=gIndex[t],cls=doneSet.has(t)?' done':'';
+    const mark=prioSet.has(t)?'★ ':(doneSet.has(t)?'✓ ':'');
+    return `<button class="chip${cls}" style="--k:${gcColor(g.c)}" data-t="${esc(t)}">${mark}${esc(t)}</button>`;
+  }).join('');
+  $('#side').innerHTML=`
+    <span class="badge" style="background:${cat.color}">${esc(catName(s.c))}</span>
+    <h2>${s.n}. ${esc(s.name)}</h2>
+    <p>${esc(s.sum)}</p>
+    <h4>${esc(L().study)}</h4>
+    <ul>${s.study.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    <h4>${esc(L().terms)}</h4>
+    <div class="chips">${chips}</div>
+    ${s.david?`<div class="david"><b>${esc(L().forYou)}</b> ${esc(s.david)}</div>`:''}`;
+  $('#side').querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>gotoTerm(c.dataset.t)));
+}
+function selectSkill(n){selN=n;renderSide()}
+
+/* ---------- Glossary ---------- */
+const GCATS=GCATS_DEF.map(c=>c.id);
+let gCat='all',gStatus='pending';
+function renderFilters(){
+  const stOpts=[['pending',L().stPending],['prio','★ '+L().stPrio],['done','✓ '+L().stDone],['all',L().stAll]];
+  $('#status').innerHTML=`<span class="lbl">${esc(L().st)}</span>`+stOpts.map(([k,n])=>`<button class="${k===gStatus?'on':''}" data-k="${k}">${esc(n)}</button>`).join('');
+  $('#status').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{gStatus=b.dataset.k;renderFilters();renderGloss()}));
+  $('#filters').innerHTML=`<span class="lbl">${esc(L().cat)}</span><button class="${gCat==='all'?'on':''}" data-k="all">${esc(L().allF)}</button>`+
+    GCATS.map(c=>`<button class="cat-btn ${gCat===c?'on':''}" style="--k:${gcColor(c)}" data-k="${esc(c)}">${esc(gcName(c))}</button>`).join('');
+  $('#filters').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{gCat=b.dataset.k;renderFilters();renderGloss()}));
+}
+function renderGloss(flash){
+  const q=$('#q').value.trim().toLowerCase();
+  const list=GLOSS.filter(g=>{
+    if(gStatus==='pending'&&doneSet.has(g.t))return false;
+    if(gStatus==='prio'&&!prioSet.has(g.t))return false;
+    if(gStatus==='done'&&!doneSet.has(g.t))return false;
+    if(gCat!=='all'&&g.c!==gCat)return false;
+    if(q&&!(g.t.toLowerCase().includes(q)||defOf(g).toLowerCase().includes(q)))return false;
+    return true;
+  }).sort((a,b)=>(prioSet.has(b.t)-prioSet.has(a.t))||a.t.localeCompare(b.t,'en',{sensitivity:'base'}));
+  const n=GLOSS.length,d=doneSet.size,p=prioSet.size;
+  $('#count').textContent=`${list.length} ${L().of} ${n} ${L().terms_n} · ★ ${p} ${L().prio} · ✓ ${d} ${L().done}`;
+  $('#prog').style.width=(d/n*100)+'%';
+  $('#pct').textContent=Math.round(d/n*100)+'%';
+  $('#gl').innerHTML=list.length?list.map(g=>{
+    const isP=prioSet.has(g.t),isD=doneSet.has(g.t);
+    return `<div class="term${isP?' isprio':''}${isD?' isdone':''}${flash===g.t?' flash':''}" style="--k:${gcColor(g.c)}" data-t="${esc(g.t)}">
+      <div class="top"><div><small>${esc(gcName(g.c))}</small><b>${esc(g.t)}</b></div>
+        <div class="acts">
+          <button class="star${isP?' on':''}" data-act="prio" data-t="${esc(g.t)}" title="${esc(isP?L().tPrioOn:L().tPrio)}" aria-pressed="${isP}">★ ${esc(isP?L().btnPrioOn:L().btnPrio)}</button>
+          <button class="ok${isD?' on':''}" data-act="done" data-t="${esc(g.t)}" title="${esc(isD?L().tDoneOn:L().tDone)}" aria-pressed="${isD}">✓ ${esc(isD?L().btnDoneOn:L().btnDone)}</button>
+        </div></div>
+      <p>${esc(defOf(g))}</p></div>`;
+  }).join(''):`<div class="empty">${esc(L().empty)}</div>`;
+  if(flash){const e=$('#gl .flash');if(e)e.scrollIntoView({block:'center'})}
+}
+$('#gl').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const t=b.dataset.t;
+  if(b.dataset.act==='prio'){if(prioSet.has(t))prioSet.delete(t);else{prioSet.add(t);doneSet.delete(t)}}
+  else{if(doneSet.has(t))doneSet.delete(t);else{doneSet.add(t);prioSet.delete(t)}}
+  persist();renderGloss();renderSide();
+});
+function gotoTerm(t){show('gl');gStatus='all';gCat='all';$('#q').value='';renderFilters();renderGloss(t)}
+$('#q').addEventListener('input',()=>renderGloss());
+
+/* ---------- Syntax ---------- */
+let sGroup='all';
+const KW='fn|let|mut|const|struct|enum|impl|trait|pub|use|mod|match|if|else|for|while|loop|in|return|break|continue|move|async|await|unsafe|extern|where|as|ref|self|Self|crate|super|dyn|static|type|macro_rules|true|false';
+const RS_RE=new RegExp("(\\/\\/[^\\n]*)|(\"(?:[^\"\\\\\\n]|\\\\.)*\")|('(?:\\\\.|[^'\\\\\\n])'(?![A-Za-z0-9_]))|('[a-z_]+\\b)|\\b("+KW+")\\b|\\b(\\d[\\d_]*(?:\\.\\d+)?(?:_?[iuf](?:8|16|32|64|128|size))?)\\b","g");
+const GEN_RE=/(\/\/[^\n]*|#(?!include|define)[^\n]*)|("(?:[^"\\\n]|\\.)*")|\b(\d+(?:\.\d+)?)\b/g;
+function hl(code,lang){
+  const safe=code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  if(lang==='rust'){
+    return safe.replace(RS_RE,(m,c,s,ch,lt,k,n)=>c?`<span class="c">${m}</span>`:s||ch?`<span class="s">${m}</span>`:lt?`<span class="l">${m}</span>`:k?`<span class="k">${m}</span>`:`<span class="n">${m}</span>`);
+  }
+  return safe.replace(GEN_RE,(m,c,s,n)=>c?`<span class="c">${m}</span>`:s?`<span class="s">${m}</span>`:`<span class="n">${m}</span>`);
+}
+function renderSyntaxFilters(){
+  $('#sgroups').innerHTML=`<span class="lbl">${esc(L().cat)}</span><button class="${sGroup==='all'?'on':''}" data-k="all">${esc(L().allF)}</button>`+
+    SGROUPS.map(g=>`<button class="cat-btn ${sGroup===g.id?'on':''}" style="--k:${g.color}" data-k="${g.id}">${esc(g.name[ST.lang])}</button>`).join('');
+  $('#sgroups').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{sGroup=b.dataset.k;renderSyntaxFilters();renderSyntax()}));
+}
+function renderSyntax(){
+  const q=$('#sq').value.trim().toLowerCase();
+  const sgMap=Object.fromEntries(SGROUPS.map(g=>[g.id,g]));
+  const list=SYNTAX.filter(y=>{
+    if(sGroup!=='all'&&y.g!==sGroup)return false;
+    if(q&&!(tr_(y.t).toLowerCase().includes(q)||y.code.toLowerCase().includes(q)||tr_(y.n).toLowerCase().includes(q)))return false;
+    return true;
+  });
+  $('#scpp').checked=!!ST.cpp;
+  $('#sgrid').innerHTML=list.length?list.map(y=>{
+    const g=sgMap[y.g];
+    const tag=y.chk?`<span class="tag okc">✓ ${esc(L().synOk)}</span>`:(y.lang==='rust'?`<span class="tag">${esc(L().synCrates)}</span>`:`<span class="tag">${esc(y.lang)}</span>`);
+    return `<article class="snip" style="--k:${g.color}" data-id="${y.id}">
+      <small>${esc(g.name[ST.lang])}</small><h3>${esc(tr_(y.t))}</h3>
+      <div class="bar">${tag}<button data-copy="${y.id}">${esc(L().synCopy)}</button></div>
+      <pre><code>${hl(y.code,y.lang)}</code></pre>
+      ${y.cpp&&ST.cpp?`<div class="cpplbl">${esc(L().synCpp)}</div><pre class="cpp"><code>${hl(y.cpp,'cpp')}</code></pre>`:''}
+      <p class="nt">${esc(tr_(y.n))}</p></article>`;
+  }).join(''):`<div class="empty">${esc(L().synEmpty)}</div>`;
+}
+function tr_(o){return o[li(ST.lang)]}
+$('#sgrid').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-copy]');if(!b)return;
+  const y=SYNTAX.find(x=>x.id===b.dataset.copy);
+  try{navigator.clipboard.writeText(y.code).then(()=>{b.textContent=L().synCopied;setTimeout(()=>{b.textContent=L().synCopy},1200)}).catch(()=>{})}catch(err){}
+});
+$('#sq').addEventListener('input',()=>renderSyntax());
+$('#scpp').addEventListener('change',e=>{ST.cpp=e.target.checked;persist();renderSyntax()});
+
+/* ---------- Bridge ---------- */
+function renderBridge(){
+  const q=$('#bq').value.trim().toLowerCase();
+  const rows=BRIDGE.filter(r=>!q||r.join(' ').toLowerCase().includes(q));
+  $('#btbl').innerHTML=rows.length?rows.map(r=>`<tr><td class="cpp">${esc(r[0])}</td><td class="rs">${esc(r[1])}</td><td>${esc(r[li(ST.lang)+2])}</td></tr>`).join(''):`<tr><td colspan="3" class="hint">${esc(L().empty)}</td></tr>`;
+  $('#bh').innerHTML=`<tr><th>${esc(L().brC)}</th><th>${esc(L().brR)}</th><th>${esc(L().brN)}</th></tr>`;
+}
+$('#bq').addEventListener('input',()=>renderBridge());
+
+/* ---------- Route ---------- */
+function renderRoute(){
+  const l=L(),i=li(ST.lang);
+  const wk=ROUTE.map(w=>{
+    const fin=weekSet.has(w.w);
+    return `<article class="wk${fin?' fin':''}">
+      <h3><em>${esc(l.rtWeek)} ${w.w}</em>${esc(w.t[i])}</h3>
+      <h4>${esc(l.rtSkills)}</h4>
+      <div class="sk">${w.sk.map(n=>{const s=SKILLS.find(x=>x.n===n);return `<button data-sk="${n}">${n}. ${esc(s.name[i])}</button>`}).join('')}</div>
+      <h4>${esc(l.rtGoals)}</h4>
+      <ul>${w.goals[i].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+      <h4>${esc(l.rtRes)}</h4>
+      <ul>${w.res.map(id=>`<li><a href="${RES[id].u}" target="_blank" rel="noopener">${esc(RES[id].n)}</a></li>`).join('')}</ul>
+      <div class="proj"><b>${esc(l.rtProject)}:</b> ${esc(w.proj[i])}</div>
+      <label class="chk mk"><input type="checkbox" data-wk="${w.w}" ${fin?'checked':''}> ${esc(fin?l.rtDone:l.rtMark)}</label>
+    </article>`;
+  }).join('');
+  const groups=RES_GROUPS.map(g=>`<h3>${esc(g.t[i])}</h3><ul>${g.ids.map(id=>`<li><a href="${RES[id].u}" target="_blank" rel="noopener">${esc(RES[id].n)}</a><span>${esc(RES[id].d[i])}</span></li>`).join('')}</ul>`).join('');
+  $('#route').innerHTML=wk;
+  $('#resl').innerHTML=`<h2 style="font-size:18px;margin:0">${esc(l.rtResources)}</h2>${groups}<p class="note">${esc(l.rtChap)}</p>`;
+  $('#route').querySelectorAll('button[data-sk]').forEach(b=>b.addEventListener('click',()=>{show('map');selectSkill(+b.dataset.sk)}));
+  $('#route').querySelectorAll('input[data-wk]').forEach(c=>c.addEventListener('change',()=>{const n=+c.dataset.wk;if(c.checked)weekSet.add(n);else weekSet.delete(n);persist();renderRoute()}));
+}
+
+/* ---------- Quiz ---------- */
+const Q={pool:'pending',cat:'all',len:10,s:null};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function maskDef(g){
+  let d=defOf(g);
+  [g.t,...g.t.split(' / ').filter(p=>p.length>=3)].forEach(p=>{
+    const re=new RegExp('(?<![A-Za-z0-9_+])'+p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![A-Za-z0-9_])','gi');
+    d=d.replace(re,'____');
+  });
+  return d;
+}
+function qPoolList(){
+  return GLOSS.filter(g=>{
+    if(Q.pool==='pending'&&doneSet.has(g.t))return false;
+    if(Q.pool==='prio'&&!prioSet.has(g.t))return false;
+    if(Q.cat!=='all'&&g.c!==Q.cat)return false;
+    return true;
+  });
+}
+function startQuiz(){
+  const pool=qPoolList();if(!pool.length)return;
+  const weighted=[];pool.forEach(g=>{const w=prioSet.has(g.t)?3:1;for(let i=0;i<w;i++)weighted.push(g)});
+  const picked=[],seen=new Set();
+  shuffle(weighted).forEach(g=>{if(!seen.has(g.t)&&picked.length<Math.min(Q.len,pool.length)){seen.add(g.t);picked.push(g)}});
+  const qs=picked.map(g=>{
+    const same=shuffle(GLOSS.filter(x=>x.c===g.c&&x.t!==g.t));
+    const other=shuffle(GLOSS.filter(x=>x.c!==g.c));
+    const ds=[...same,...other].slice(0,3);
+    return {g,opts:shuffle([g,...ds])};
+  });
+  Q.s={qs,i:0,score:0,streak:0,best:0,ans:null,missed:[]};
+  renderQuiz();
+}
+function renderQuiz(){
+  const box=$('#quiz'),l=L(),s=Q.s;
+  if(!s){
+    const n=qPoolList().length;
+    const pools=[['pending',l.qPoolPending],['prio','★ '+l.qPoolPrio],['all',l.qPoolAll]];
+    box.innerHTML=`<div class="qcard">
+      <h2 style="margin:0 0 4px;font-size:20px">${esc(l.qTitle)}</h2>
+      <p class="hint" style="margin:0 0 16px">${esc(l.qSub)}</p>
+      <div class="row"><span class="lbl">${esc(l.qPool)}</span>${pools.map(([k,nm])=>`<button class="${Q.pool===k?'on':''}" data-qpool="${k}">${esc(nm)}</button>`).join('')}</div>
+      <div class="row"><span class="lbl">${esc(l.qCat)}</span><button class="${Q.cat==='all'?'on':''}" data-qcat="all">${esc(l.allF)}</button>${GCATS.map(c=>`<button class="cat-btn ${Q.cat===c?'on':''}" style="--k:${gcColor(c)}" data-qcat="${esc(c)}">${esc(gcName(c))}</button>`).join('')}</div>
+      <div class="row"><span class="lbl">${esc(l.qLen)}</span>${[5,10,20].map(k=>`<button class="${Q.len===k?'on':''}" data-qlen="${k}">${k}</button>`).join('')}</div>
+      <p class="hint" style="margin:10px 0 14px">${n} ${esc(l.qAvail)}. ${esc(l.qWeight)}</p>
+      ${n?'':`<p class="hint">${esc(l.qNoPool)}</p>`}
+      <button class="btn primary" data-qact="start" ${n?'':'disabled'}>${esc(l.qStart)}</button>
+    </div>`;
+    return;
+  }
+  if(s.i>=s.qs.length){
+    const N=s.qs.length,pct=Math.round(s.score/N*100);
+    const msg=pct>=80?l.qMsgHi:(pct>=50?l.qMsgMid:l.qMsgLo);
+    box.innerHTML=`<div class="qcard">
+      <div class="qhead"><b>${esc(l.qDone)}</b><span>${esc(l.qStreak)}: <b>${s.best}</b></span></div>
+      <div class="qscore">${s.score} / ${N} <span style="font-size:20px;color:var(--mut)">(${pct}%)</span></div>
+      <p>${esc(s.missed.length?msg:l.qPerfect)}</p>
+      ${s.missed.length?`<h4 style="margin:16px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">${esc(l.qMissed)}</h4>
+      <ul class="qmiss">${s.missed.map(g=>`<li style="--k:${gcColor(g.c)}"><b>${esc(g.t)}</b>: ${esc(defOf(g))}</li>`).join('')}</ul>`:''}
+      <div class="qbtns">
+        <button class="btn primary" data-qact="again">${esc(l.qAgain)}</button>
+        ${s.missed.length?`<button class="btn" data-qact="prioMissed">★ ${esc(l.qPrioMissed)}</button>`:''}
+        <button class="btn" data-qact="settings">${esc(l.qSettings)}</button>
+      </div></div>`;
+    return;
+  }
+  const q=s.qs[s.i],g=q.g,N=s.qs.length,ans=s.ans;
+  const isP=prioSet.has(g.t),isD=doneSet.has(g.t);
+  box.innerHTML=`<div class="qcard">
+    <div class="qhead"><span>${esc(l.qQ)} <b>${s.i+1}/${N}</b></span><span>${esc(l.qHits)}: <b>${s.score}</b></span><span>${esc(l.qStreak)}: <b>${s.streak}</b> ${s.streak>=3?'🔥':''}</span><span style="margin-left:auto"><button class="btn" data-qact="settings" style="padding:3px 10px;font-size:12px">${esc(l.qSettings)}</button></span></div>
+    <div class="qprog"><i style="width:${(s.i+(ans?1:0))/N*100}%"></i></div>
+    <span class="qcat" style="--k:${gcColor(g.c)}">${esc(gcName(g.c))}</span>
+    <p class="qdef">${esc(maskDef(g))}</p>
+    <div class="qopts">${q.opts.map((o,k)=>{
+      let cls='';
+      if(ans){if(o.t===g.t)cls='right';else if(o.t===ans)cls='wrong';else cls='faded'}
+      return `<button class="qopt ${cls}" style="--k:${gcColor(o.c)}" data-qopt="${esc(o.t)}" ${ans?'disabled':''}><span class="n">${k+1}</span>${esc(o.t)}</button>`;
+    }).join('')}</div>
+    ${ans?`<div class="qfb ${ans===g.t?'ok':'bad'}">${ans===g.t?'✓ '+esc(l.qRight):'✗ '+esc(l.qWrongIs)+': <b>'+esc(g.t)+'</b>'}</div>
+    <div class="qbtns">
+      <button class="btn primary" data-qact="next">${esc(s.i+1>=N?l.qFinish:l.qNext)}</button>
+      <button class="btn ${isP?'on':''}" data-qact="prio">★ ${esc(isP?l.btnPrioOn:l.btnPrio)}</button>
+      <button class="btn ${isD?'on':''}" data-qact="done">✓ ${esc(isD?l.btnDoneOn:l.btnDone)}</button>
+    </div>`:''}
+    <p class="qkeys">${esc(l.qKeys)}</p></div>`;
+}
+function qToggle(kind,t){
+  if(kind==='prio'){if(prioSet.has(t))prioSet.delete(t);else{prioSet.add(t);doneSet.delete(t)}}
+  else{if(doneSet.has(t))doneSet.delete(t);else{doneSet.add(t);prioSet.delete(t)}}
+  persist();renderGloss();renderSide();
+}
+function qAnswer(t){
+  const s=Q.s;if(!s||s.ans||s.i>=s.qs.length)return;
+  const g=s.qs[s.i].g;s.ans=t;
+  if(t===g.t){s.score++;s.streak++;s.best=Math.max(s.best,s.streak)}else{s.streak=0;s.missed.push(g)}
+  renderQuiz();
+}
+function qNext(){const s=Q.s;if(!s||!s.ans)return;s.i++;s.ans=null;renderQuiz()}
+$('#quiz').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.qpool){Q.pool=d.qpool;renderQuiz()}
+  else if(d.qcat){Q.cat=d.qcat;renderQuiz()}
+  else if(d.qlen){Q.len=+d.qlen;renderQuiz()}
+  else if(d.qopt!==undefined)qAnswer(d.qopt);
+  else if(d.qact==='start'||d.qact==='again')startQuiz();
+  else if(d.qact==='settings'){Q.s=null;renderQuiz()}
+  else if(d.qact==='next')qNext();
+  else if(d.qact==='prio'||d.qact==='done'){qToggle(d.qact,Q.s.qs[Q.s.i].g.t);renderQuiz()}
+  else if(d.qact==='prioMissed'){Q.s.missed.forEach(g=>{prioSet.add(g.t);doneSet.delete(g.t)});persist();renderGloss();renderSide();b.disabled=true;b.textContent='★ ✓'}
+});
+document.addEventListener('keydown',e=>{
+  if(!$('#v-quiz').classList.contains('on')||!Q.s)return;
+  if(e.target.tagName==='INPUT')return;
+  const s=Q.s;
+  if(s.i<s.qs.length&&!s.ans&&/^[1-4]$/.test(e.key)){const o=s.qs[s.i].opts[+e.key-1];if(o){e.preventDefault();qAnswer(o.t)}}
+  else if((e.key==='Enter'||e.key===' ')&&s.ans&&s.i<s.qs.length){e.preventDefault();qNext()}
+});
+
+/* ---------- Tabs and language ---------- */
+const VIEWS=['map','gl','syn','br','quiz','route'];
+function show(v){
+  VIEWS.forEach(k=>{$('#v-'+k).classList.toggle('on',v===k);$('#b-'+k).classList.toggle('on',v===k)});
+  if(v==='quiz')renderQuiz();
+}
+VIEWS.forEach(k=>$('#b-'+k).addEventListener('click',()=>show(k)));
+function applyLang(){
+  const l=L();
+  document.documentElement.lang=ST.lang;
+  $('#t-h1').innerHTML=esc(l.h1).replace('Rust','<span>Rust</span>');
+  $('#t-sub').textContent=fill(l.sub);
+  $('#b-map').textContent=l.tabMap;$('#b-gl').textContent=l.tabGl;$('#b-syn').textContent=l.tabSyn;$('#b-br').textContent=l.tabBr;$('#b-quiz').textContent=l.tabQuiz;$('#b-route').textContent=l.tabRoute;
+  $('#q').placeholder=l.search;$('#sq').placeholder=l.synSearch;$('#bq').placeholder=l.brSearch;
+  $('#note').textContent=l.note;$('#scpp-l').textContent=l.synShowCpp;$('#snote').textContent=l.synNote;
+  $('#br-h').textContent=l.brTitle;$('#br-s').textContent=l.brSub;
+  $('#rt-h').textContent=l.rtTitle;$('#rt-s').textContent=l.rtSub;
+  document.title=l.h1;
+  $('#l-es').classList.toggle('on',ST.lang==='es');$('#l-en').classList.toggle('on',ST.lang==='en');
+  buildMap();renderSide();renderFilters();renderGloss();renderSyntaxFilters();renderSyntax();renderBridge();renderRoute();renderQuiz();
+}
+function setLang(l){ST.lang=l;persist();applyLang()}
+$('#l-es').addEventListener('click',()=>setLang('es'));
+$('#l-en').addEventListener('click',()=>setLang('en'));
+applyLang();
+
+</script>
+</body>
+</html>
