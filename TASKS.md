@@ -17,7 +17,7 @@ Reglas: una tarea a la vez, en orden. Al terminar, marca `[x]` y anota en la bit
 
 Aquí es donde se practica Rust de verdad. Detalle al llegar; esquema:
 
-- [ ] B1. Toolchain y `cargo new` con Leptos CSR + Trunk (revisar versión en docs.rs).
+- [x] B1. Toolchain y `cargo new` con Leptos CSR + Trunk (revisar versión en docs.rs).
 - [ ] B2. Datos en `data/*.json` + `model.rs` con serde + tests de integridad.
 - [ ] B3. Estado, i18n y `storage.rs` con `localStorage` versionado.
 - [ ] B4. Pestañas, glosario, quiz, código.
@@ -29,4 +29,5 @@ Aquí es donde se practica Rust de verdad. Detalle al llegar; esquema:
 
 | Fecha | Tarea | Notas y aprendizajes |
 |---|---|---|
+| 2026-12-03 | B1 | Decisión: se salta la Fase A, directo a Rust. Leptos 0.8.23 estable (0.9 solo rc), edición 2024, Trunk 0.22.2. Hola mundo con `signal` compila (fmt, clippy, test, trunk build). HTML original copiado a `reference/rust-mapa.html`. |
 | 2026-12-02 | Setup | Carpeta creada. La versión JS de C++ ya está en Pages. |
