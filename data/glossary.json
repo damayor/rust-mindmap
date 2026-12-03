@@ -1,0 +1,1398 @@
+{
+  "categories": [
+    {
+      "id": "basic",
+      "color": "#4f9cf9",
+      "name": {
+        "es": "Fundamentos",
+        "en": "Basics"
+      }
+    },
+    {
+      "id": "own",
+      "color": "#f59e42",
+      "name": {
+        "es": "Ownership y memoria",
+        "en": "Ownership and memory"
+      }
+    },
+    {
+      "id": "types",
+      "color": "#c078f0",
+      "name": {
+        "es": "Tipos, traits y generics",
+        "en": "Types, traits and generics"
+      }
+    },
+    {
+      "id": "data",
+      "color": "#e8c547",
+      "name": {
+        "es": "Colecciones e iteradores",
+        "en": "Collections and iterators"
+      }
+    },
+    {
+      "id": "err",
+      "color": "#ef6b6b",
+      "name": {
+        "es": "Errores y patrones",
+        "en": "Errors and patterns"
+      }
+    },
+    {
+      "id": "conc",
+      "color": "#52c48a",
+      "name": {
+        "es": "Concurrencia y async",
+        "en": "Concurrency and async"
+      }
+    },
+    {
+      "id": "tool",
+      "color": "#3fc1c9",
+      "name": {
+        "es": "Cargo y herramientas",
+        "en": "Cargo and tooling"
+      }
+    },
+    {
+      "id": "adv",
+      "color": "#d98ab5",
+      "name": {
+        "es": "Avanzado: unsafe y macros",
+        "en": "Advanced: unsafe and macros"
+      }
+    },
+    {
+      "id": "dom",
+      "color": "#9aa7ff",
+      "name": {
+        "es": "Ecosistema y dominios",
+        "en": "Ecosystem and domains"
+      }
+    }
+  ],
+  "entries": [
+    {
+      "term": "Rust",
+      "cat": "basic",
+      "es": "Lenguaje de sistemas compilado, sin garbage collector, que garantiza seguridad de memoria y de hilos en compilación mediante ownership y borrowing.",
+      "en": "Compiled systems language with no garbage collector that guarantees memory and thread safety at compile time through ownership and borrowing."
+    },
+    {
+      "term": "Ferris",
+      "cat": "basic",
+      "es": "Cangrejo naranja que es la mascota no oficial de Rust. A los programadores de Rust se les llama Rustaceans.",
+      "en": "Orange crab that is the unofficial mascot of Rust. Rust programmers are called Rustaceans."
+    },
+    {
+      "term": "let",
+      "cat": "basic",
+      "es": "Declara una variable. Por defecto es inmutable y se puede reasignar con otro let (shadowing).",
+      "en": "Declares a variable. It is immutable by default and can be rebound with another let (shadowing)."
+    },
+    {
+      "term": "mut",
+      "cat": "basic",
+      "es": "Palabra clave que hace mutable un binding o una referencia (let mut x, &mut x).",
+      "en": "Keyword that makes a binding or reference mutable (let mut x, &mut x)."
+    },
+    {
+      "term": "Shadowing",
+      "cat": "basic",
+      "es": "Redeclarar una variable con el mismo nombre en el mismo scope. Permite incluso cambiar de tipo, porque es un binding nuevo.",
+      "en": "Redeclaring a variable with the same name in the same scope. It can even change the type, because it is a new binding."
+    },
+    {
+      "term": "const",
+      "cat": "basic",
+      "es": "Valor constante evaluado en compilación y siempre inmutable. Requiere anotar el tipo y se escribe en MAYÚSCULAS por convención.",
+      "en": "Constant evaluated at compile time and always immutable. It requires a type annotation and is written in UPPER_CASE by convention."
+    },
+    {
+      "term": "Type inference",
+      "cat": "basic",
+      "es": "El compilador deduce los tipos a partir del uso, así que rara vez los escribes en variables locales. Las firmas de funciones sí los declaran.",
+      "en": "The compiler deduces types from usage, so you rarely write them on local variables. Function signatures do declare them."
+    },
+    {
+      "term": "usize",
+      "cat": "basic",
+      "es": "Entero sin signo del tamaño de un puntero de la plataforma (32 o 64 bits). Se usa para índices y longitudes.",
+      "en": "Unsigned integer the size of a platform pointer (32 or 64 bits). Used for indexes and lengths."
+    },
+    {
+      "term": "Tuple",
+      "cat": "basic",
+      "es": "Grupo de valores de tipos distintos con tamaño fijo, como (i32, f64, bool). Se accede con t.0, t.1 o desestructurando.",
+      "en": "Fixed-size group of values of different types, like (i32, f64, bool). Accessed with t.0, t.1 or by destructuring."
+    },
+    {
+      "term": "Array",
+      "cat": "basic",
+      "es": "Colección de tamaño fijo conocido en compilación, del mismo tipo, como [i32; 5]. Vive en el stack.",
+      "en": "Fixed-size collection known at compile time, of one type, like [i32; 5]. Lives on the stack."
+    },
+    {
+      "term": "Expression",
+      "cat": "basic",
+      "es": "Fragmento de código que produce un valor. En Rust casi todo lo es, incluidos if, match y los bloques. Sin punto y coma al final, el valor se devuelve.",
+      "en": "A piece of code that produces a value. In Rust almost everything is one, including if, match and blocks. Without a trailing semicolon, the value is returned."
+    },
+    {
+      "term": "Statement",
+      "cat": "basic",
+      "es": "Instrucción que no devuelve valor, como let x = 5; o una expresión terminada en punto y coma.",
+      "en": "An instruction that returns no value, like let x = 5; or an expression ended with a semicolon."
+    },
+    {
+      "term": "fn",
+      "cat": "basic",
+      "es": "Declara una función. Los parámetros y el retorno (-> T) llevan tipo explícito.",
+      "en": "Declares a function. Parameters and the return type (-> T) carry explicit types."
+    },
+    {
+      "term": "Unit type ()",
+      "cat": "basic",
+      "es": "Tipo con un único valor, (), de tamaño cero. Es lo que devuelve una función sin retorno, parecido a void pero es un valor real.",
+      "en": "Type with a single value, (), of size zero. It is what a function with no return gives back, like void but a real value."
+    },
+    {
+      "term": "Never type (!)",
+      "cat": "basic",
+      "es": "Tipo de las expresiones que nunca terminan, como panic!, loop sin break o return. Encaja en cualquier tipo esperado.",
+      "en": "Type of expressions that never finish, like panic!, a loop without break or return. It fits any expected type."
+    },
+    {
+      "term": "Range",
+      "cat": "basic",
+      "es": "Rango de valores: 0..5 excluye el final, 0..=5 lo incluye. Se usa en bucles for, slices y matching.",
+      "en": "A range of values: 0..5 excludes the end, 0..=5 includes it. Used in for loops, slices and matching."
+    },
+    {
+      "term": "Loop label",
+      "cat": "basic",
+      "es": "Etiqueta como 'outer: loop {} que permite hacer break o continue sobre un bucle exterior.",
+      "en": "A label like 'outer: loop {} that lets you break or continue an outer loop."
+    },
+    {
+      "term": "Doc comment",
+      "cat": "basic",
+      "es": "Comentario con /// (o //! para el módulo) que acepta Markdown. Los bloques de código dentro se ejecutan como doc-tests.",
+      "en": "Comment with /// (or //! for the module) that accepts Markdown. Code blocks inside run as doc-tests."
+    },
+    {
+      "term": "Struct update syntax",
+      "cat": "basic",
+      "es": "Crear un struct copiando campos de otro con ..otro, por ejemplo Config { port: 80, ..Default::default() }.",
+      "en": "Building a struct by taking fields from another with ..other, for example Config { port: 80, ..Default::default() }."
+    },
+    {
+      "term": "Module",
+      "cat": "basic",
+      "es": "Unidad de organización del código con mod. Agrupa elementos y controla su visibilidad. Un archivo suele ser un módulo.",
+      "en": "Unit of code organization declared with mod. Groups items and controls their visibility. A file is usually a module."
+    },
+    {
+      "term": "pub",
+      "cat": "basic",
+      "es": "Marca un elemento como público. Sin pub todo es privado al módulo. Variantes: pub(crate), pub(super).",
+      "en": "Marks an item as public. Without pub everything is private to the module. Variants: pub(crate), pub(super)."
+    },
+    {
+      "term": "use",
+      "cat": "basic",
+      "es": "Trae un nombre al scope actual para no escribir la ruta completa, por ejemplo use std::collections::HashMap;.",
+      "en": "Brings a name into the current scope so you do not write the full path, for example use std::collections::HashMap;."
+    },
+    {
+      "term": "Prelude",
+      "cat": "basic",
+      "es": "Conjunto de nombres que Rust importa automáticamente en cada módulo: Vec, String, Option, Result, Some, None, Clone, etc.",
+      "en": "Set of names Rust imports automatically in every module: Vec, String, Option, Result, Some, None, Clone, etc."
+    },
+    {
+      "term": "impl",
+      "cat": "basic",
+      "es": "Bloque que define métodos y funciones asociadas de un tipo, o que implementa un trait para él (impl Trait for Tipo).",
+      "en": "Block that defines methods and associated functions of a type, or implements a trait for it (impl Trait for Type)."
+    },
+    {
+      "term": "Associated function",
+      "cat": "basic",
+      "es": "Función dentro de un impl sin self, que se llama con Tipo::nombre(). Es el equivalente a un método estático o constructor (String::new).",
+      "en": "Function inside an impl without self, called with Type::name(). The equivalent of a static method or constructor (String::new)."
+    },
+    {
+      "term": "struct",
+      "cat": "basic",
+      "es": "Tipo de datos con campos con nombre (o sin nombre en el tuple struct). No tiene herencia: se complementa con traits.",
+      "en": "Data type with named fields (or unnamed in a tuple struct). It has no inheritance: it is complemented with traits."
+    },
+    {
+      "term": "enum",
+      "cat": "basic",
+      "es": "Tipo que puede ser una de varias variantes, y cada variante puede cargar datos distintos. Es un sum type, más potente que el enum de C++.",
+      "en": "Type that can be one of several variants, and each variant can carry different data. It is a sum type, more powerful than a C++ enum."
+    },
+    {
+      "term": "Derive",
+      "cat": "basic",
+      "es": "Atributo #[derive(...)] que genera automáticamente implementaciones de traits como Debug, Clone, PartialEq o Default.",
+      "en": "Attribute #[derive(...)] that automatically generates implementations of traits like Debug, Clone, PartialEq or Default."
+    },
+    {
+      "term": "Newtype pattern",
+      "cat": "basic",
+      "es": "Envolver un tipo en un tuple struct de un solo campo (struct Meters(f64)) para darle significado propio o implementar traits ajenos.",
+      "en": "Wrapping a type in a single-field tuple struct (struct Meters(f64)) to give it its own meaning or implement foreign traits."
+    },
+    {
+      "term": "Type alias",
+      "cat": "basic",
+      "es": "Nombre alternativo para un tipo con type, por ejemplo type Result<T> = std::result::Result<T, MyError>;.",
+      "en": "Alternative name for a type with type, for example type Result<T> = std::result::Result<T, MyError>;."
+    },
+    {
+      "term": "Ownership",
+      "cat": "own",
+      "es": "Sistema de reglas de Rust: cada valor tiene un único dueño, al salir el dueño del scope el valor se libera, y la propiedad se puede mover o prestar.",
+      "en": "Rust rule system: each value has a single owner, when the owner leaves scope the value is freed, and ownership can be moved or lent."
+    },
+    {
+      "term": "Scope",
+      "cat": "own",
+      "es": "Región del código donde un binding es válido. Al terminar el scope, Rust llama a Drop automáticamente.",
+      "en": "Region of code where a binding is valid. When the scope ends, Rust calls Drop automatically."
+    },
+    {
+      "term": "Move",
+      "cat": "own",
+      "es": "Transferir la propiedad de un valor a otro binding o función. El original queda inutilizable y el compilador lo vigila (error E0382).",
+      "en": "Transferring ownership of a value to another binding or function. The original becomes unusable and the compiler enforces it (error E0382)."
+    },
+    {
+      "term": "Copy",
+      "cat": "own",
+      "es": "Trait para tipos que se duplican bit a bit de forma implícita en una asignación, como enteros, bool y referencias compartidas. Un tipo con Drop no puede ser Copy.",
+      "en": "Trait for types that duplicate bit by bit implicitly on assignment, like integers, bool and shared references. A type with Drop cannot be Copy."
+    },
+    {
+      "term": "Clone",
+      "cat": "own",
+      "es": "Trait que ofrece .clone() para una copia profunda explícita. Puede ser costosa, por eso Rust la hace visible en el código.",
+      "en": "Trait that provides .clone() for an explicit deep copy. It can be expensive, which is why Rust makes it visible in the code."
+    },
+    {
+      "term": "Drop",
+      "cat": "own",
+      "es": "Trait cuyo método drop se ejecuta al salir el valor de scope. Es el RAII de Rust: libera memoria, archivos y locks.",
+      "en": "Trait whose drop method runs when the value leaves scope. It is Rust RAII: frees memory, files and locks."
+    },
+    {
+      "term": "Stack",
+      "cat": "own",
+      "es": "Memoria con disposición LIFO y tamaño fijo en compilación, muy rápida. Aquí viven enteros, referencias y structs sin Box.",
+      "en": "LIFO memory with sizes known at compile time, very fast. Integers, references and structs without Box live here."
+    },
+    {
+      "term": "Heap",
+      "cat": "own",
+      "es": "Memoria dinámica de tamaño variable, asignada con Box, Vec, String, etc. Se libera automáticamente al caer el dueño.",
+      "en": "Dynamic variable-size memory, allocated with Box, Vec, String, etc. Freed automatically when the owner drops."
+    },
+    {
+      "term": "Borrow",
+      "cat": "own",
+      "es": "Prestar acceso a un valor mediante una referencia sin transferir la propiedad. Dura hasta el último uso de la referencia.",
+      "en": "Lending access to a value through a reference without transferring ownership. It lasts until the last use of the reference."
+    },
+    {
+      "term": "Reference",
+      "cat": "own",
+      "es": "Puntero seguro &T que siempre apunta a un valor válido. Se pueden tener muchas referencias compartidas a la vez.",
+      "en": "Safe pointer &T that always points to a valid value. You may have many shared references at once."
+    },
+    {
+      "term": "Mutable reference",
+      "cat": "own",
+      "es": "Referencia &mut T con acceso de escritura exclusivo: mientras exista, no puede haber ninguna otra referencia al mismo valor.",
+      "en": "Reference &mut T with exclusive write access: while it exists, there can be no other reference to the same value."
+    },
+    {
+      "term": "Aliasing XOR mutability",
+      "cat": "own",
+      "es": "Regla central del borrow checker: o muchas referencias de solo lectura, o una sola de escritura, nunca ambas a la vez.",
+      "en": "Core rule of the borrow checker: either many read-only references, or a single write one, never both at once."
+    },
+    {
+      "term": "Borrow checker",
+      "cat": "own",
+      "es": "Parte del compilador que valida ownership, borrows y lifetimes. Sus errores son la barrera típica de aprendizaje de Rust.",
+      "en": "Part of the compiler that validates ownership, borrows and lifetimes. Its errors are the typical Rust learning barrier."
+    },
+    {
+      "term": "NLL",
+      "cat": "own",
+      "es": "Non-lexical lifetimes: un borrow termina en su último uso y no al final del bloque. Hace que mucho código que antes no compilaba ahora sí lo haga.",
+      "en": "Non-lexical lifetimes: a borrow ends at its last use rather than at the end of the block. It makes much code that used to fail compile now."
+    },
+    {
+      "term": "Dangling reference",
+      "cat": "own",
+      "es": "Referencia a memoria ya liberada. En Rust es imposible en código seguro: el compilador lo rechaza (E0597, E0515).",
+      "en": "Reference to memory already freed. In Rust it is impossible in safe code: the compiler rejects it (E0597, E0515)."
+    },
+    {
+      "term": "Auto-deref",
+      "cat": "own",
+      "es": "El compilador desreferencia automáticamente al llamar métodos, así que r.len() funciona igual con &String, &&String o Box<String>.",
+      "en": "The compiler dereferences automatically on method calls, so r.len() works the same with &String, &&String or Box<String>."
+    },
+    {
+      "term": "Lifetime",
+      "cat": "own",
+      "es": "Tramo de código durante el cual una referencia es válida. Se anota con 'a y se usa para relacionar entradas y salidas de una función.",
+      "en": "Stretch of code during which a reference is valid. Written as 'a and used to relate inputs and outputs of a function."
+    },
+    {
+      "term": "Lifetime elision",
+      "cat": "own",
+      "es": "Reglas que permiten omitir anotaciones de lifetime en los casos comunes, por ejemplo una sola referencia de entrada o un método con &self.",
+      "en": "Rules that let you omit lifetime annotations in common cases, for example a single input reference or a method with &self."
+    },
+    {
+      "term": "'static",
+      "cat": "own",
+      "es": "Lifetime que dura todo el programa. Los literales de cadena son &'static str. Como bound (T: 'static) significa que T no contiene referencias temporales.",
+      "en": "Lifetime lasting the whole program. String literals are &'static str. As a bound (T: 'static) it means T holds no temporary references."
+    },
+    {
+      "term": "Lifetime bound",
+      "cat": "own",
+      "es": "Restricción como T: 'a que indica que T no puede contener referencias que vivan menos que 'a.",
+      "en": "Constraint like T: 'a stating that T cannot hold references that live shorter than 'a."
+    },
+    {
+      "term": "E0106",
+      "cat": "own",
+      "es": "Error \"missing lifetime specifier\": una función o struct devuelve o guarda una referencia y el compilador no sabe de dónde viene. Se arregla anotando lifetimes o devolviendo un valor dueño.",
+      "en": "Error \"missing lifetime specifier\": a function or struct returns or stores a reference and the compiler cannot tell where it comes from. Fix by annotating lifetimes or returning an owned value."
+    },
+    {
+      "term": "Box",
+      "cat": "own",
+      "es": "Puntero inteligente con dueño único que guarda un valor en el heap. Equivale a std::unique_ptr y sirve para tipos recursivos y dyn Trait.",
+      "en": "Smart pointer with a single owner that stores a value on the heap. Equivalent to std::unique_ptr and used for recursive types and dyn Trait."
+    },
+    {
+      "term": "Rc",
+      "cat": "own",
+      "es": "Reference counting para propiedad compartida en un solo hilo. No es Send. Un ciclo de Rc filtra memoria.",
+      "en": "Reference counting for shared ownership on a single thread. Not Send. A cycle of Rc leaks memory."
+    },
+    {
+      "term": "Arc",
+      "cat": "own",
+      "es": "Rc atómico seguro entre hilos. Es el std::shared_ptr de Rust, normalmente combinado con Mutex (Arc<Mutex<T>>).",
+      "en": "Atomic Rc that is safe across threads. It is Rust std::shared_ptr, usually combined with Mutex (Arc<Mutex<T>>)."
+    },
+    {
+      "term": "Cell",
+      "cat": "own",
+      "es": "Mutabilidad interior para tipos Copy: get y set sin referencias. Sin costo de conteo de borrows.",
+      "en": "Interior mutability for Copy types: get and set without references. No borrow-counting cost."
+    },
+    {
+      "term": "RefCell",
+      "cat": "own",
+      "es": "Mutabilidad interior con las reglas de borrowing verificadas en ejecución. Si las violas, el programa entra en panic.",
+      "en": "Interior mutability with borrowing rules checked at runtime. If you violate them, the program panics."
+    },
+    {
+      "term": "Interior mutability",
+      "cat": "own",
+      "es": "Patrón para mutar datos a través de una referencia compartida (&T) usando tipos como Cell, RefCell, Mutex o Atomic.",
+      "en": "Pattern for mutating data through a shared reference (&T) using types like Cell, RefCell, Mutex or Atomic."
+    },
+    {
+      "term": "Weak",
+      "cat": "own",
+      "es": "Referencia que no es dueña de un Rc o Arc. Se usa para romper ciclos de referencia, por ejemplo el puntero al padre en un árbol.",
+      "en": "Reference that does not own an Rc or Arc. Used to break reference cycles, for example the parent pointer in a tree."
+    },
+    {
+      "term": "Deref",
+      "cat": "own",
+      "es": "Trait que define el operador * y la deref coercion, lo que permite que Box<T> y &String se comporten como &T y &str.",
+      "en": "Trait defining the * operator and deref coercion, letting Box<T> and &String behave like &T and &str."
+    },
+    {
+      "term": "Cow",
+      "cat": "own",
+      "es": "Clone-on-write: enum Borrowed u Owned que clona solo si hace falta modificar. Útil para evitar copias de cadenas.",
+      "en": "Clone-on-write: enum Borrowed or Owned that clones only when modification is needed. Useful to avoid string copies."
+    },
+    {
+      "term": "E0382",
+      "cat": "own",
+      "es": "Error \"use of moved value\": usaste una variable después de moverla. Se arregla prestando (&), clonando o reestructurando.",
+      "en": "Error \"use of moved value\": you used a variable after moving it. Fix by borrowing (&), cloning or restructuring."
+    },
+    {
+      "term": "E0499",
+      "cat": "own",
+      "es": "Error: dos referencias mutables al mismo valor a la vez. Se arregla acortando uno de los préstamos o usando split_at_mut.",
+      "en": "Error: two mutable references to the same value at once. Fix by shortening one of the borrows or using split_at_mut."
+    },
+    {
+      "term": "E0502",
+      "cat": "own",
+      "es": "Error: pedir &mut mientras existe una referencia compartida activa (o viceversa). Típico al hacer push en un Vec mientras guardas &v[0].",
+      "en": "Error: asking for &mut while a shared reference is active (or vice versa). Typical when pushing to a Vec while holding &v[0]."
+    },
+    {
+      "term": "mem::take / replace / swap",
+      "cat": "own",
+      "es": "Funciones de std::mem para sacar un valor de una referencia mutable dejando otro en su lugar, sin violar ownership.",
+      "en": "Functions in std::mem to take a value out of a mutable reference leaving another in its place, without breaking ownership."
+    },
+    {
+      "term": "RAII (Rust)",
+      "cat": "own",
+      "es": "Adquirir un recurso al crear un valor y liberarlo en Drop. Igual que en C++, pero Rust además impide usar el valor ya movido.",
+      "en": "Acquire a resource when creating a value and release it in Drop. Same as C++, but Rust also prevents using an already moved value."
+    },
+    {
+      "term": "Generics",
+      "cat": "types",
+      "es": "Código parametrizado por tipos (<T>) que se escribe una vez y sirve para muchos tipos, sin costo en ejecución.",
+      "en": "Code parameterized by types (<T>) written once and usable for many types, with no runtime cost."
+    },
+    {
+      "term": "Trait bound",
+      "cat": "types",
+      "es": "Restricción sobre un tipo genérico, como T: Display + Clone, que indica qué puede hacer T.",
+      "en": "Constraint on a generic type, like T: Display + Clone, stating what T can do."
+    },
+    {
+      "term": "where clause",
+      "cat": "types",
+      "es": "Sintaxis alternativa para escribir los trait bounds al final de la firma, más legible cuando son muchos.",
+      "en": "Alternative syntax to write trait bounds at the end of the signature, more readable when there are many."
+    },
+    {
+      "term": "Monomorphization",
+      "cat": "types",
+      "es": "El compilador genera una versión específica del código genérico por cada tipo concreto usado. Da velocidad, a costa de binarios algo más grandes.",
+      "en": "The compiler generates a specific copy of generic code for each concrete type used. Gives speed at the cost of somewhat larger binaries."
+    },
+    {
+      "term": "Const generics",
+      "cat": "types",
+      "es": "Generics sobre valores constantes, como struct Matrix<const N: usize>, que permiten arrays con tamaño genérico.",
+      "en": "Generics over constant values, like struct Matrix<const N: usize>, allowing arrays with generic size."
+    },
+    {
+      "term": "Turbofish",
+      "cat": "types",
+      "es": "Sintaxis ::<T> para indicar un tipo genérico explícito, por ejemplo \"5\".parse::<i32>() o iter.collect::<Vec<_>>().",
+      "en": "Syntax ::<T> to give an explicit generic type, for example \"5\".parse::<i32>() or iter.collect::<Vec<_>>()."
+    },
+    {
+      "term": "Trait",
+      "cat": "types",
+      "es": "Conjunto de métodos que un tipo promete implementar. Es el mecanismo de polimorfismo y abstracción de Rust, parecido a una interface o a un concept.",
+      "en": "Set of methods a type promises to implement. It is Rust mechanism for polymorphism and abstraction, similar to an interface or a concept."
+    },
+    {
+      "term": "impl Trait",
+      "cat": "types",
+      "es": "Sintaxis para \"algún tipo que implementa este trait\". En argumentos es sintaxis corta de un generic; en retorno oculta el tipo concreto.",
+      "en": "Syntax for \"some type that implements this trait\". In arguments it is shorthand for a generic; in return position it hides the concrete type."
+    },
+    {
+      "term": "dyn Trait",
+      "cat": "types",
+      "es": "Despacho dinámico: el método se resuelve en ejecución mediante vtable. Se usa detrás de un puntero, como Box<dyn Trait> o &dyn Trait.",
+      "en": "Dynamic dispatch: the method is resolved at runtime via vtable. Used behind a pointer, like Box<dyn Trait> or &dyn Trait."
+    },
+    {
+      "term": "Trait object",
+      "cat": "types",
+      "es": "Valor de tipo dyn Trait: un puntero doble (dato + vtable). Equivale a un puntero a clase base con funciones virtuales en C++.",
+      "en": "Value of type dyn Trait: a fat pointer (data + vtable). Equivalent to a base-class pointer with virtual functions in C++."
+    },
+    {
+      "term": "Object safety",
+      "cat": "types",
+      "es": "Condición para que un trait se pueda usar como dyn Trait: sus métodos no pueden ser genéricos ni devolver Self. La documentación nueva lo llama dyn compatibility.",
+      "en": "Condition for a trait to be usable as dyn Trait: its methods cannot be generic or return Self. Newer docs call it dyn compatibility."
+    },
+    {
+      "term": "Orphan rule",
+      "cat": "types",
+      "es": "Solo puedes implementar un trait para un tipo si el trait o el tipo es de tu crate. Evita implementaciones en conflicto.",
+      "en": "You can only implement a trait for a type if the trait or the type is local to your crate. Prevents conflicting implementations."
+    },
+    {
+      "term": "Associated type",
+      "cat": "types",
+      "es": "Tipo declarado dentro de un trait (type Item;) que cada implementación define. Iterator lo usa para su Item.",
+      "en": "Type declared inside a trait (type Item;) that each implementation defines. Iterator uses it for its Item."
+    },
+    {
+      "term": "Supertrait",
+      "cat": "types",
+      "es": "Trait que exige otro: trait Pet: Display {} significa que todo Pet debe implementar también Display.",
+      "en": "A trait that requires another: trait Pet: Display {} means every Pet must also implement Display."
+    },
+    {
+      "term": "Blanket impl",
+      "cat": "types",
+      "es": "Implementación de un trait para todos los tipos que cumplan un bound, como impl<T: Display> ToString for T.",
+      "en": "Implementation of a trait for all types that meet a bound, like impl<T: Display> ToString for T."
+    },
+    {
+      "term": "From / Into",
+      "cat": "types",
+      "es": "Traits de conversión infalible entre tipos. Implementas From y obtienes Into gratis. TryFrom / TryInto son las variantes que pueden fallar.",
+      "en": "Infallible conversion traits between types. Implement From and you get Into for free. TryFrom / TryInto are the fallible variants."
+    },
+    {
+      "term": "Display / Debug",
+      "cat": "types",
+      "es": "Display da el formato para usuarios ({}), Debug el formato para programadores ({:?}), normalmente con #[derive(Debug)].",
+      "en": "Display gives user-facing formatting ({}), Debug gives programmer-facing formatting ({:?}), usually via #[derive(Debug)]."
+    },
+    {
+      "term": "Default",
+      "cat": "types",
+      "es": "Trait con un valor por defecto del tipo (Default::default()). Se puede derivar y combina bien con struct update syntax.",
+      "en": "Trait with a type default value (Default::default()). Can be derived and combines well with struct update syntax."
+    },
+    {
+      "term": "PartialEq / Eq",
+      "cat": "types",
+      "es": "Traits de igualdad (==). Eq se añade cuando la igualdad es total, algo que f32 y f64 no cumplen por NaN.",
+      "en": "Equality traits (==). Eq is added when equality is total, which f32 and f64 are not because of NaN."
+    },
+    {
+      "term": "PartialOrd / Ord",
+      "cat": "types",
+      "es": "Traits de orden (<, >). Ord es un orden total, necesario para sort y BTreeMap.",
+      "en": "Ordering traits (<, >). Ord is a total order, required for sort and BTreeMap."
+    },
+    {
+      "term": "Hash",
+      "cat": "types",
+      "es": "Trait para calcular el hash de un valor. Es requisito de las claves de HashMap y HashSet, normalmente derivado junto con Eq.",
+      "en": "Trait to compute a value hash. Required by HashMap and HashSet keys, usually derived together with Eq."
+    },
+    {
+      "term": "Sized",
+      "cat": "types",
+      "es": "Trait automático de los tipos con tamaño conocido en compilación. str, [T] y dyn Trait no lo son (?Sized) y por eso van tras un puntero.",
+      "en": "Automatic trait of types with a size known at compile time. str, [T] and dyn Trait are not (?Sized), which is why they go behind a pointer."
+    },
+    {
+      "term": "PhantomData",
+      "cat": "types",
+      "es": "Marcador de tamaño cero que le dice al compilador que un tipo \"posee\" un parámetro genérico que no usa en ningún campo.",
+      "en": "Zero-sized marker telling the compiler that a type \"owns\" a generic parameter it does not use in any field."
+    },
+    {
+      "term": "Marker trait",
+      "cat": "types",
+      "es": "Trait sin métodos que solo etiqueta una propiedad del tipo, como Send, Sync, Copy o Sized.",
+      "en": "Trait with no methods that only tags a property of the type, like Send, Sync, Copy or Sized."
+    },
+    {
+      "term": "Deref coercion",
+      "cat": "types",
+      "es": "Conversión automática de &String a &str o de &Vec<T> a &[T] al pasar argumentos, gracias al trait Deref.",
+      "en": "Automatic conversion of &String to &str or &Vec<T> to &[T] when passing arguments, thanks to the Deref trait."
+    },
+    {
+      "term": "Higher-ranked trait bound",
+      "cat": "types",
+      "es": "Bound como for<'a> Fn(&'a str) que dice \"para cualquier lifetime\". Aparece con closures que reciben referencias.",
+      "en": "Bound like for<'a> Fn(&'a str) meaning \"for any lifetime\". Shows up with closures that take references."
+    },
+    {
+      "term": "String",
+      "cat": "data",
+      "es": "Cadena UTF-8 dueña de su buffer en el heap, que puede crecer. Equivale a std::string.",
+      "en": "UTF-8 string that owns its heap buffer and can grow. Equivalent to std::string."
+    },
+    {
+      "term": "&str",
+      "cat": "data",
+      "es": "Vista prestada de una cadena UTF-8 (puntero + longitud). Los literales son &'static str. Equivale a std::string_view.",
+      "en": "Borrowed view of a UTF-8 string (pointer + length). Literals are &'static str. Equivalent to std::string_view."
+    },
+    {
+      "term": "UTF-8",
+      "cat": "data",
+      "es": "Codificación de las cadenas de Rust. No se indexa por posición (s[0]) porque un carácter puede ocupar varios bytes: se usa chars() o bytes().",
+      "en": "Encoding of Rust strings. You cannot index by position (s[0]) because a character may span several bytes: use chars() or bytes()."
+    },
+    {
+      "term": "Slice",
+      "cat": "data",
+      "es": "Vista de una secuencia contigua, &[T], como puntero + longitud, sin ser dueña. Se crea con &v[1..3].",
+      "en": "View of a contiguous sequence, &[T], as pointer + length, owning nothing. Created with &v[1..3]."
+    },
+    {
+      "term": "Vec",
+      "cat": "data",
+      "es": "Array dinámico en el heap con crecimiento amortizado, el std::vector de Rust. vec![1, 2, 3] lo crea.",
+      "en": "Dynamic heap array with amortized growth, Rust std::vector. vec![1, 2, 3] creates it."
+    },
+    {
+      "term": "HashMap",
+      "cat": "data",
+      "es": "Mapa hash con claves únicas. El hasher por defecto (SipHash) resiste ataques de colisión. Se usa con la Entry API.",
+      "en": "Hash map with unique keys. The default hasher (SipHash) resists collision attacks. Used with the Entry API."
+    },
+    {
+      "term": "HashSet",
+      "cat": "data",
+      "es": "Conjunto sin duplicados basado en hash. Es un HashMap<T, ()> por dentro.",
+      "en": "Duplicate-free set based on hashing. It is a HashMap<T, ()> inside."
+    },
+    {
+      "term": "BTreeMap",
+      "cat": "data",
+      "es": "Mapa ordenado por clave basado en B-tree. Permite recorrer en orden y consultar rangos.",
+      "en": "Key-ordered map based on a B-tree. Allows in-order iteration and range queries."
+    },
+    {
+      "term": "VecDeque",
+      "cat": "data",
+      "es": "Cola doble con buffer circular: push y pop rápidos por ambos extremos.",
+      "en": "Double-ended queue with a ring buffer: fast push and pop at both ends."
+    },
+    {
+      "term": "BinaryHeap",
+      "cat": "data",
+      "es": "Cola de prioridad (max-heap). Con std::cmp::Reverse se convierte en min-heap.",
+      "en": "Priority queue (max-heap). With std::cmp::Reverse it becomes a min-heap."
+    },
+    {
+      "term": "Entry API",
+      "cat": "data",
+      "es": "map.entry(clave).or_insert(valor) inserta solo si no existe y devuelve una referencia mutable. Evita buscar la clave dos veces.",
+      "en": "map.entry(key).or_insert(value) inserts only if absent and returns a mutable reference. Avoids looking the key up twice."
+    },
+    {
+      "term": "Closure",
+      "cat": "data",
+      "es": "Función anónima con sintaxis |x| x + 1 que captura variables de su entorno. Es el lambda de Rust.",
+      "en": "Anonymous function with |x| x + 1 syntax that captures variables from its environment. Rust lambda."
+    },
+    {
+      "term": "Fn / FnMut / FnOnce",
+      "cat": "data",
+      "es": "Los tres traits de closures: Fn solo lee lo capturado, FnMut lo modifica, FnOnce lo consume y solo se puede llamar una vez.",
+      "en": "The three closure traits: Fn only reads captured values, FnMut modifies them, FnOnce consumes them and can be called only once."
+    },
+    {
+      "term": "Iterator",
+      "cat": "data",
+      "es": "Trait con un método next() que devuelve Option<Item>. Da acceso a decenas de adaptadores como map, filter y zip.",
+      "en": "Trait with a next() method returning Option<Item>. Gives access to dozens of adapters like map, filter and zip."
+    },
+    {
+      "term": "Iterator adapter",
+      "cat": "data",
+      "es": "Método que transforma un iterador en otro (map, filter, take, enumerate, zip, rev). No hace trabajo hasta que se consume.",
+      "en": "Method that turns one iterator into another (map, filter, take, enumerate, zip, rev). Does no work until consumed."
+    },
+    {
+      "term": "collect",
+      "cat": "data",
+      "es": "Consume un iterador y construye una colección (Vec, HashMap, String, Result<Vec<_>, _>) según el tipo pedido.",
+      "en": "Consumes an iterator and builds a collection (Vec, HashMap, String, Result<Vec<_>, _>) depending on the requested type."
+    },
+    {
+      "term": "Lazy evaluation",
+      "cat": "data",
+      "es": "Los iteradores no hacen nada hasta que un consumidor (collect, sum, for) los recorre. Así se fusionan en un solo bucle.",
+      "en": "Iterators do nothing until a consumer (collect, sum, for) drives them. That way they fuse into a single loop."
+    },
+    {
+      "term": "IntoIterator",
+      "cat": "data",
+      "es": "Trait que permite usar algo en un for. Una colección ofrece tres formas: iter() (&T), iter_mut() (&mut T) e into_iter() (T).",
+      "en": "Trait that allows using something in a for loop. A collection offers three forms: iter() (&T), iter_mut() (&mut T) and into_iter() (T)."
+    },
+    {
+      "term": "Zero-cost abstraction",
+      "cat": "data",
+      "es": "Principio de diseño: las abstracciones (iteradores, generics, closures) compilan a código tan rápido como el escrito a mano.",
+      "en": "Design principle: abstractions (iterators, generics, closures) compile to code as fast as hand-written code."
+    },
+    {
+      "term": "Option",
+      "cat": "err",
+      "es": "Enum Some(T) o None. Reemplaza al null: el compilador te obliga a manejar la ausencia. Es el std::optional de Rust.",
+      "en": "Enum Some(T) or None. Replaces null: the compiler forces you to handle absence. Rust std::optional."
+    },
+    {
+      "term": "Result",
+      "cat": "err",
+      "es": "Enum Ok(T) o Err(E) para operaciones que pueden fallar. Es parecido a std::expected y no se puede ignorar sin aviso.",
+      "en": "Enum Ok(T) or Err(E) for operations that can fail. Similar to std::expected and cannot be ignored without a warning."
+    },
+    {
+      "term": "? operator",
+      "cat": "err",
+      "es": "Operador postfijo que desenvuelve un Ok o Some y, si hay Err o None, retorna ese error de inmediato (convirtiéndolo con From).",
+      "en": "Postfix operator that unwraps Ok or Some and, on Err or None, returns that error immediately (converting it via From)."
+    },
+    {
+      "term": "panic!",
+      "cat": "err",
+      "es": "Aborta el hilo actual con un mensaje cuando ocurre un bug irrecuperable. No es un mecanismo normal de error: para eso está Result.",
+      "en": "Aborts the current thread with a message when an unrecoverable bug happens. It is not a normal error mechanism: that is what Result is for."
+    },
+    {
+      "term": "unwrap / expect",
+      "cat": "err",
+      "es": "Sacan el valor de un Option o Result y hacen panic si no hay. Aceptables en prototipos y tests; en producción se prefiere ?.",
+      "en": "Extract the value from an Option or Result and panic if absent. Fine in prototypes and tests; in production prefer ?."
+    },
+    {
+      "term": "Error propagation",
+      "cat": "err",
+      "es": "Pasar el error al llamador en vez de manejarlo localmente, normalmente con ?. Es la forma idiomática de componer funciones que fallan.",
+      "en": "Passing the error to the caller instead of handling it locally, usually with ?. The idiomatic way to compose functions that fail."
+    },
+    {
+      "term": "Box<dyn Error>",
+      "cat": "err",
+      "es": "Tipo de error genérico que acepta cualquier error. Cómodo en main y prototipos, pero pierde información de tipo.",
+      "en": "Generic error type that accepts any error. Convenient in main and prototypes, but loses type information."
+    },
+    {
+      "term": "thiserror",
+      "cat": "err",
+      "es": "Crate con una macro derive para definir tipos de error propios con #[error(\"...\")]. Recomendado para librerías.",
+      "en": "Crate with a derive macro to define custom error types with #[error(\"...\")]. Recommended for libraries."
+    },
+    {
+      "term": "anyhow",
+      "cat": "err",
+      "es": "Crate con un tipo de error dinámico (anyhow::Error) y .context() para añadir información. Recomendado para aplicaciones.",
+      "en": "Crate with a dynamic error type (anyhow::Error) and .context() to add information. Recommended for applications."
+    },
+    {
+      "term": "match",
+      "cat": "err",
+      "es": "Expresión que compara un valor contra patrones y ejecuta la rama que encaja. Debe ser exhaustiva.",
+      "en": "Expression that compares a value against patterns and runs the matching arm. It must be exhaustive."
+    },
+    {
+      "term": "Pattern matching",
+      "cat": "err",
+      "es": "Comparar y desestructurar valores según su forma: enums, tuplas, structs, slices, rangos y literales.",
+      "en": "Comparing and destructuring values by shape: enums, tuples, structs, slices, ranges and literals."
+    },
+    {
+      "term": "if let",
+      "cat": "err",
+      "es": "Atajo de match para un solo patrón: if let Some(x) = opt { ... }. Con edition 2024 admite cadenas con &&.",
+      "en": "Shorthand for match with a single pattern: if let Some(x) = opt { ... }. With edition 2024 it supports chains with &&."
+    },
+    {
+      "term": "let else",
+      "cat": "err",
+      "es": "Forma let Some(x) = opt else { return; }; que desestructura y obliga a salir si el patrón no encaja. Mantiene el camino feliz sin anidar.",
+      "en": "Form let Some(x) = opt else { return; }; that destructures and forces an exit if the pattern fails. Keeps the happy path unnested."
+    },
+    {
+      "term": "Exhaustiveness",
+      "cat": "err",
+      "es": "Garantía de que un match cubre todas las variantes posibles. Si añades una variante al enum, el compilador marca todos los match incompletos.",
+      "en": "Guarantee that a match covers every possible variant. If you add a variant to an enum, the compiler flags every incomplete match."
+    },
+    {
+      "term": "Match guard",
+      "cat": "err",
+      "es": "Condición extra en una rama de match: Some(n) if n > 5 => .... Los guards no cuentan para la exhaustividad.",
+      "en": "Extra condition on a match arm: Some(n) if n > 5 => .... Guards do not count toward exhaustiveness."
+    },
+    {
+      "term": "Binding @",
+      "cat": "err",
+      "es": "Permite dar nombre al valor mientras se comprueba un patrón: n @ 1..=9 captura el número y a la vez exige que esté en el rango.",
+      "en": "Lets you name the value while checking a pattern: n @ 1..=9 captures the number and requires it to be in range."
+    },
+    {
+      "term": "Or-pattern",
+      "cat": "err",
+      "es": "Combinar patrones con | en una misma rama: 1 | 2 | 3 => ... También funciona anidado dentro de otros patrones.",
+      "en": "Combine patterns with | in a single arm: 1 | 2 | 3 => ... Also works nested inside other patterns."
+    },
+    {
+      "term": "Thread",
+      "cat": "conc",
+      "es": "Hilo del sistema operativo, creado con std::thread::spawn. Devuelve un JoinHandle para esperar su resultado.",
+      "en": "OS thread, created with std::thread::spawn. Returns a JoinHandle to wait for its result."
+    },
+    {
+      "term": "Fearless concurrency",
+      "cat": "conc",
+      "es": "Lema de Rust: el sistema de tipos impide los data races en compilación, así que se puede paralelizar con confianza.",
+      "en": "Rust motto: the type system prevents data races at compile time, so you can parallelize with confidence."
+    },
+    {
+      "term": "Data race",
+      "cat": "conc",
+      "es": "Dos hilos acceden a la misma memoria a la vez, al menos uno escribe y no hay sincronización. En Rust seguro no compila.",
+      "en": "Two threads access the same memory at once, at least one writes and there is no synchronization. In safe Rust it does not compile."
+    },
+    {
+      "term": "Send",
+      "cat": "conc",
+      "es": "Marker trait: el valor puede moverse a otro hilo. Rc no lo es; Arc sí. Se implementa automáticamente.",
+      "en": "Marker trait: the value can be moved to another thread. Rc is not; Arc is. Implemented automatically."
+    },
+    {
+      "term": "Sync",
+      "cat": "conc",
+      "es": "Marker trait: &T se puede compartir entre hilos. Un tipo es Sync si &T es Send. Cell y RefCell no lo son.",
+      "en": "Marker trait: &T can be shared across threads. A type is Sync if &T is Send. Cell and RefCell are not."
+    },
+    {
+      "term": "Mutex",
+      "cat": "conc",
+      "es": "Exclusión mutua que envuelve el dato (Mutex<T>) y entrega acceso con lock(). El guard libera el lock al caer. Con Arc se comparte entre hilos.",
+      "en": "Mutual exclusion that wraps the data (Mutex<T>) and gives access through lock(). The guard releases the lock on drop. With Arc it is shared across threads."
+    },
+    {
+      "term": "RwLock",
+      "cat": "conc",
+      "es": "Lock con muchos lectores o un solo escritor. Útil cuando se lee mucho más de lo que se escribe.",
+      "en": "Lock with many readers or a single writer. Useful when reads far outnumber writes."
+    },
+    {
+      "term": "Atomic",
+      "cat": "conc",
+      "es": "Tipos (AtomicUsize, AtomicBool) con operaciones indivisibles sin lock. Requieren elegir un Ordering de memoria.",
+      "en": "Types (AtomicUsize, AtomicBool) with indivisible operations and no lock. They require choosing a memory Ordering."
+    },
+    {
+      "term": "Channel (mpsc)",
+      "cat": "conc",
+      "es": "Canal de mensajes entre hilos: múltiples productores, un consumidor. Se pasa la propiedad del valor enviado.",
+      "en": "Message channel between threads: multiple producers, one consumer. Ownership of the sent value is passed along."
+    },
+    {
+      "term": "Deadlock",
+      "cat": "conc",
+      "es": "Dos hilos esperan locks que el otro tiene. Rust no lo impide, solo evita los data races. Se mitiga con orden consistente de locks.",
+      "en": "Two threads wait for locks the other holds. Rust does not prevent it, only data races. Mitigated with a consistent lock order."
+    },
+    {
+      "term": "rayon",
+      "cat": "conc",
+      "es": "Crate de paralelismo de datos: cambiar .iter() por .par_iter() reparte el trabajo entre hilos con work stealing.",
+      "en": "Data-parallelism crate: swapping .iter() for .par_iter() spreads work across threads with work stealing."
+    },
+    {
+      "term": "Scoped threads",
+      "cat": "conc",
+      "es": "std::thread::scope permite hilos que toman prestadas variables locales, porque se garantiza que terminan antes del fin del scope.",
+      "en": "std::thread::scope allows threads that borrow local variables, because they are guaranteed to finish before the scope ends."
+    },
+    {
+      "term": "async / await",
+      "cat": "conc",
+      "es": "async fn devuelve un Future. .await espera su resultado cediendo el hilo a otras tareas mientras tanto.",
+      "en": "async fn returns a Future. .await waits for its result, yielding the thread to other tasks meanwhile."
+    },
+    {
+      "term": "Future",
+      "cat": "conc",
+      "es": "Trait que representa un valor que estará disponible después. Es perezoso: no hace nada hasta ser sondeado con poll.",
+      "en": "Trait representing a value that will be available later. It is lazy: it does nothing until polled."
+    },
+    {
+      "term": "Runtime",
+      "cat": "conc",
+      "es": "Ejecutor que sondea los Futures. Rust no incluye uno: se elige (Tokio, smol, async-std o Embassy en embebido).",
+      "en": "Executor that polls Futures. Rust ships none: you choose one (Tokio, smol, async-std or Embassy on embedded)."
+    },
+    {
+      "term": "Tokio",
+      "cat": "conc",
+      "es": "El runtime async más usado: planificador multihilo, timers, red, canales y sincronización. Base de axum, reqwest y sqlx.",
+      "en": "The most used async runtime: multithreaded scheduler, timers, networking, channels and synchronization. Foundation of axum, reqwest and sqlx."
+    },
+    {
+      "term": "Pin",
+      "cat": "conc",
+      "es": "Envoltorio que impide mover un valor en memoria. Hace falta porque un Future generado puede contener referencias a sí mismo.",
+      "en": "Wrapper that prevents moving a value in memory. Needed because a generated Future can hold references to itself."
+    },
+    {
+      "term": "Waker",
+      "cat": "conc",
+      "es": "Mecanismo con el que un Future avisa al runtime de que ya puede avanzar, para que lo sondee de nuevo en vez de hacer polling constante.",
+      "en": "Mechanism by which a Future tells the runtime it can make progress, so it is polled again instead of busy-polling."
+    },
+    {
+      "term": "spawn",
+      "cat": "conc",
+      "es": "tokio::spawn lanza un Future como tarea independiente. Requiere que sea Send y 'static.",
+      "en": "tokio::spawn launches a Future as an independent task. Requires it to be Send and 'static."
+    },
+    {
+      "term": "select!",
+      "cat": "conc",
+      "es": "Macro que espera varios Futures a la vez y continúa con el primero que termine, cancelando el resto.",
+      "en": "Macro that waits on several Futures at once and continues with the first to finish, cancelling the rest."
+    },
+    {
+      "term": "Stream",
+      "cat": "conc",
+      "es": "El Iterator del mundo async: produce valores a lo largo del tiempo, consumidos con while let Some(x) = stream.next().await.",
+      "en": "The async-world Iterator: produces values over time, consumed with while let Some(x) = stream.next().await."
+    },
+    {
+      "term": "Async closure",
+      "cat": "conc",
+      "es": "Closure async || {} estable desde Rust 1.85. Puede tomar prestado de su entorno y devolver un Future, cosa que || async {} no permitía.",
+      "en": "Closure async || {} stable since Rust 1.85. It can borrow from its environment and return a Future, which || async {} did not allow."
+    },
+    {
+      "term": "Function coloring",
+      "cat": "conc",
+      "es": "Efecto de que una función async solo se puede esperar desde otra async, dividiendo el código en dos mundos.",
+      "en": "Effect where an async function can only be awaited from another async one, splitting code into two worlds."
+    },
+    {
+      "term": "Blocking in async",
+      "cat": "conc",
+      "es": "Llamar código bloqueante (I/O síncrono, CPU pesada) dentro de una tarea async congela el hilo del runtime. Se resuelve con spawn_blocking.",
+      "en": "Calling blocking code (synchronous I/O, heavy CPU) inside an async task freezes the runtime thread. Solved with spawn_blocking."
+    },
+    {
+      "term": "Cancellation safety",
+      "cat": "conc",
+      "es": "Propiedad de un Future que se puede descartar a medias (por ejemplo en select!) sin perder datos ni dejar estado inconsistente.",
+      "en": "Property of a Future that can be dropped halfway (for example in select!) without losing data or leaving inconsistent state."
+    },
+    {
+      "term": "rustup",
+      "cat": "tool",
+      "es": "Instalador y gestor de toolchains: instala Rust, cambia entre stable, beta y nightly, y añade targets como wasm32.",
+      "en": "Installer and toolchain manager: installs Rust, switches between stable, beta and nightly, and adds targets like wasm32."
+    },
+    {
+      "term": "Cargo",
+      "cat": "tool",
+      "es": "Gestor de paquetes y herramienta de build de Rust. Comandos clave: new, check, build, run, test, doc, add.",
+      "en": "Rust package manager and build tool. Key commands: new, check, build, run, test, doc, add."
+    },
+    {
+      "term": "Cargo.toml",
+      "cat": "tool",
+      "es": "Manifiesto del proyecto: nombre, versión, edition, dependencias y features. Cargo.lock fija las versiones exactas resueltas.",
+      "en": "Project manifest: name, version, edition, dependencies and features. Cargo.lock pins the exact resolved versions."
+    },
+    {
+      "term": "crate",
+      "cat": "tool",
+      "es": "Unidad de compilación: un binario o una librería. También se llama crate a cada paquete publicado en crates.io.",
+      "en": "Compilation unit: a binary or a library. Each package published on crates.io is also called a crate."
+    },
+    {
+      "term": "Package",
+      "cat": "tool",
+      "es": "Uno o más crates descritos por un Cargo.toml. Puede tener como mucho un crate de librería y varios binarios.",
+      "en": "One or more crates described by a Cargo.toml. It may have at most one library crate and several binaries."
+    },
+    {
+      "term": "Workspace",
+      "cat": "tool",
+      "es": "Conjunto de paquetes que comparten Cargo.lock y carpeta target. Útil para dividir un proyecto grande en crates.",
+      "en": "Set of packages sharing Cargo.lock and the target folder. Useful to split a large project into crates."
+    },
+    {
+      "term": "Edition",
+      "cat": "tool",
+      "es": "Versión del lenguaje que se activa por crate para cambios no retrocompatibles (2015, 2018, 2021, 2024). La 2024 se estabilizó con Rust 1.85.",
+      "en": "Language version enabled per crate for non-backwards-compatible changes (2015, 2018, 2021, 2024). Edition 2024 was stabilized with Rust 1.85."
+    },
+    {
+      "term": "crates.io",
+      "cat": "tool",
+      "es": "Registro oficial de paquetes de Rust. cargo add y cargo publish trabajan contra él.",
+      "en": "Official Rust package registry. cargo add and cargo publish work against it."
+    },
+    {
+      "term": "docs.rs",
+      "cat": "tool",
+      "es": "Sitio que compila y publica automáticamente la documentación de cada crate de crates.io.",
+      "en": "Site that automatically builds and publishes the documentation of every crate on crates.io."
+    },
+    {
+      "term": "blessed.rs",
+      "cat": "tool",
+      "es": "Lista curada por la comunidad de los crates recomendados por categoría. Buen punto de partida para elegir librerías.",
+      "en": "Community-curated list of recommended crates by category. A good starting point to choose libraries."
+    },
+    {
+      "term": "Feature flag",
+      "cat": "tool",
+      "es": "Compilación condicional por crate declarada en Cargo.toml, que permite activar o desactivar partes de una librería (por ejemplo tokio con features = [\"full\"]).",
+      "en": "Per-crate conditional compilation declared in Cargo.toml, letting you enable or disable parts of a library (for example tokio with features = [\"full\"])."
+    },
+    {
+      "term": "rustfmt",
+      "cat": "tool",
+      "es": "Formateador oficial (cargo fmt). Elimina discusiones de estilo y se verifica en CI con --check.",
+      "en": "Official formatter (cargo fmt). Ends style debates and is verified in CI with --check."
+    },
+    {
+      "term": "clippy",
+      "cat": "tool",
+      "es": "Linter oficial (cargo clippy) con cientos de sugerencias de estilo, rendimiento y errores comunes.",
+      "en": "Official linter (cargo clippy) with hundreds of style, performance and common-bug suggestions."
+    },
+    {
+      "term": "rust-analyzer",
+      "cat": "tool",
+      "es": "Servidor de lenguaje (LSP) que da autocompletado, tipos inferidos en línea y refactors en VS Code y otros editores.",
+      "en": "Language server (LSP) that provides completion, inline inferred types and refactors in VS Code and other editors."
+    },
+    {
+      "term": "cargo audit",
+      "cat": "tool",
+      "es": "Revisa Cargo.lock contra la base de avisos de seguridad RustSec para detectar dependencias vulnerables.",
+      "en": "Checks Cargo.lock against the RustSec advisory database to detect vulnerable dependencies."
+    },
+    {
+      "term": "Release profile",
+      "cat": "tool",
+      "es": "cargo build --release activa optimizaciones. En [profile.release] se ajustan opt-level, lto y codegen-units.",
+      "en": "cargo build --release enables optimizations. In [profile.release] you tune opt-level, lto and codegen-units."
+    },
+    {
+      "term": "MSRV",
+      "cat": "tool",
+      "es": "Minimum Supported Rust Version: la versión más antigua del compilador con la que un crate promete compilar (campo rust-version).",
+      "en": "Minimum Supported Rust Version: the oldest compiler version a crate promises to build with (rust-version field)."
+    },
+    {
+      "term": "Unit test",
+      "cat": "tool",
+      "es": "Función con #[test] dentro del mismo archivo, normalmente en un módulo #[cfg(test)]. Se corre con cargo test.",
+      "en": "Function with #[test] in the same file, usually in a #[cfg(test)] module. Run with cargo test."
+    },
+    {
+      "term": "Integration test",
+      "cat": "tool",
+      "es": "Test en la carpeta tests/ que usa tu crate como un usuario externo, solo con su API pública.",
+      "en": "Test in the tests/ folder that uses your crate as an external user would, only through its public API."
+    },
+    {
+      "term": "Doc-test",
+      "cat": "tool",
+      "es": "Ejemplo de código dentro de un comentario /// que cargo test compila y ejecuta. Mantiene la documentación correcta.",
+      "en": "Code example inside a /// comment that cargo test compiles and runs. Keeps documentation correct."
+    },
+    {
+      "term": "assert!",
+      "cat": "tool",
+      "es": "Macros assert!, assert_eq! y assert_ne! que hacen panic si la condición falla. Base de los tests.",
+      "en": "Macros assert!, assert_eq! and assert_ne! that panic if the condition fails. The base of tests."
+    },
+    {
+      "term": "cfg(test)",
+      "cat": "tool",
+      "es": "Atributo de compilación condicional: el código solo se compila al correr tests. Típico para el módulo tests.",
+      "en": "Conditional-compilation attribute: the code is only compiled when running tests. Typical for the tests module."
+    },
+    {
+      "term": "criterion",
+      "cat": "tool",
+      "es": "Crate de benchmarks estadísticos que mide rendimiento con detección de regresiones.",
+      "en": "Statistical benchmarking crate that measures performance with regression detection."
+    },
+    {
+      "term": "cargo expand",
+      "cat": "tool",
+      "es": "Subcomando que muestra el código resultante tras expandir las macros. Ideal para entender derive y macro_rules!.",
+      "en": "Subcommand that shows the resulting code after macro expansion. Ideal for understanding derive and macro_rules!."
+    },
+    {
+      "term": "unsafe",
+      "cat": "adv",
+      "es": "Bloque que permite 5 operaciones que el compilador no puede verificar, como desreferenciar punteros crudos. La responsabilidad pasa al programador.",
+      "en": "Block that allows 5 operations the compiler cannot verify, like dereferencing raw pointers. Responsibility shifts to the programmer."
+    },
+    {
+      "term": "Raw pointer",
+      "cat": "adv",
+      "es": "Punteros *const T y *mut T sin garantías de validez. Crearlos es seguro, desreferenciarlos requiere unsafe.",
+      "en": "Pointers *const T and *mut T with no validity guarantees. Creating them is safe, dereferencing them requires unsafe."
+    },
+    {
+      "term": "Undefined behavior (Rust)",
+      "cat": "adv",
+      "es": "Estado al que se llega solo con unsafe incorrecto (puntero inválido, data race, valor ilegal). Rust seguro no puede producirlo.",
+      "en": "State reached only through incorrect unsafe (invalid pointer, data race, illegal value). Safe Rust cannot produce it."
+    },
+    {
+      "term": "Miri",
+      "cat": "adv",
+      "es": "Intérprete que ejecuta tu código detectando comportamiento indefinido, como accesos fuera de límites o violaciones de aliasing, en tests con unsafe.",
+      "en": "Interpreter that runs your code detecting undefined behavior, like out-of-bounds accesses or aliasing violations, in tests with unsafe."
+    },
+    {
+      "term": "FFI",
+      "cat": "adv",
+      "es": "Foreign Function Interface: llamar código de otros lenguajes, normalmente C, mediante extern \"C\".",
+      "en": "Foreign Function Interface: calling code from other languages, normally C, via extern \"C\"."
+    },
+    {
+      "term": "repr(C)",
+      "cat": "adv",
+      "es": "Atributo que fuerza la disposición de memoria de un struct al estilo de C, necesario para pasar datos por FFI.",
+      "en": "Attribute forcing a struct memory layout to C style, required to pass data over FFI."
+    },
+    {
+      "term": "bindgen",
+      "cat": "adv",
+      "es": "Herramienta que genera automáticamente bindings de Rust a partir de headers de C (y algo de C++).",
+      "en": "Tool that automatically generates Rust bindings from C headers (and some C++)."
+    },
+    {
+      "term": "cxx",
+      "cat": "adv",
+      "es": "Crate para interoperar Rust y C++ de forma segura, con una definición compartida de la interfaz y tipos como std::string y Vec.",
+      "en": "Crate for safe Rust and C++ interop, with a shared interface definition and support for types like std::string and Vec."
+    },
+    {
+      "term": "Macro (Rust)",
+      "cat": "adv",
+      "es": "Código que genera código en compilación. Se invocan con ! (println!, vec!) y operan sobre tokens, no sobre texto.",
+      "en": "Code that generates code at compile time. Invoked with ! (println!, vec!) and operate on tokens, not text."
+    },
+    {
+      "term": "macro_rules!",
+      "cat": "adv",
+      "es": "Macros declarativas: se definen con reglas de pattern matching sobre tokens. Higiénicas y sin necesidad de un crate aparte.",
+      "en": "Declarative macros: defined with pattern-matching rules over tokens. Hygienic and need no separate crate."
+    },
+    {
+      "term": "Procedural macro",
+      "cat": "adv",
+      "es": "Macro que es una función de Rust sobre un flujo de tokens, definida en un crate propio. Hay tres tipos: derive, atributo y function-like.",
+      "en": "Macro that is a Rust function over a token stream, defined in its own crate. Three kinds: derive, attribute and function-like."
+    },
+    {
+      "term": "Derive macro",
+      "cat": "adv",
+      "es": "Macro procedural tras #[derive(...)] que genera una implementación de un trait. Ejemplos: Serialize, Deserialize, Error.",
+      "en": "Procedural macro behind #[derive(...)] that generates a trait implementation. Examples: Serialize, Deserialize, Error."
+    },
+    {
+      "term": "Attribute",
+      "cat": "adv",
+      "es": "Metadato con #[...] o #![...] que modifica un elemento: #[test], #[derive], #[cfg], #[inline], #[tokio::main].",
+      "en": "Metadata with #[...] or #![...] that modifies an item: #[test], #[derive], #[cfg], #[inline], #[tokio::main]."
+    },
+    {
+      "term": "cfg",
+      "cat": "adv",
+      "es": "Compilación condicional según plataforma, feature o profile, por ejemplo #[cfg(target_arch = \"wasm32\")].",
+      "en": "Conditional compilation by platform, feature or profile, for example #[cfg(target_arch = \"wasm32\")]."
+    },
+    {
+      "term": "no_std",
+      "cat": "adv",
+      "es": "Modo sin librería estándar para embebidos y kernels: solo core y, opcionalmente, alloc.",
+      "en": "Mode without the standard library for embedded and kernels: only core and optionally alloc."
+    },
+    {
+      "term": "const fn",
+      "cat": "adv",
+      "es": "Función que puede evaluarse en compilación para inicializar const y static.",
+      "en": "Function that can be evaluated at compile time to initialize const and static."
+    },
+    {
+      "term": "MaybeUninit",
+      "cat": "adv",
+      "es": "Envoltorio para memoria no inicializada de forma controlada, sin crear valores ilegales. Reemplaza al antiguo mem::uninitialized.",
+      "en": "Wrapper for controlled uninitialized memory, without creating illegal values. Replaces the old mem::uninitialized."
+    },
+    {
+      "term": "serde",
+      "cat": "dom",
+      "es": "Framework de serialización y deserialización. Con #[derive(Serialize, Deserialize)] pasas structs a JSON, TOML y más, vía serde_json y similares.",
+      "en": "Serialization and deserialization framework. With #[derive(Serialize, Deserialize)] you convert structs to JSON, TOML and more, via serde_json and others."
+    },
+    {
+      "term": "axum",
+      "cat": "dom",
+      "es": "Framework web sobre Tokio, hyper y tower. Rutas tipadas, extractores y middleware. Es la elección por defecto para APIs nuevas.",
+      "en": "Web framework on Tokio, hyper and tower. Typed routing, extractors and middleware. The default choice for new APIs."
+    },
+    {
+      "term": "reqwest",
+      "cat": "dom",
+      "es": "Cliente HTTP ergonómico, async por defecto, con soporte JSON y TLS.",
+      "en": "Ergonomic HTTP client, async by default, with JSON and TLS support."
+    },
+    {
+      "term": "clap",
+      "cat": "dom",
+      "es": "Librería para parsear argumentos de línea de comandos, con derive para definirlos como un struct.",
+      "en": "Library to parse command-line arguments, with derive to define them as a struct."
+    },
+    {
+      "term": "tracing",
+      "cat": "dom",
+      "es": "Framework de logs estructurados y spans para código async, con tracing-subscriber para formatear la salida.",
+      "en": "Framework for structured logs and spans for async code, with tracing-subscriber to format output."
+    },
+    {
+      "term": "sqlx",
+      "cat": "dom",
+      "es": "Acceso async a bases de datos (Postgres, MySQL, SQLite) con consultas SQL verificadas en compilación.",
+      "en": "Async database access (Postgres, MySQL, SQLite) with SQL queries checked at compile time."
+    },
+    {
+      "term": "WebAssembly",
+      "cat": "dom",
+      "es": "Formato binario que corre en el navegador (y fuera de él) a velocidad casi nativa. Rust lo compila con el target wasm32.",
+      "en": "Binary format that runs in the browser (and outside) at near-native speed. Rust compiles to it with the wasm32 target."
+    },
+    {
+      "term": "wasm32 target",
+      "cat": "dom",
+      "es": "Targets como wasm32-unknown-unknown (navegador con wasm-bindgen) y wasm32-wasip1 (WASI). Se añaden con rustup target add.",
+      "en": "Targets like wasm32-unknown-unknown (browser with wasm-bindgen) and wasm32-wasip1 (WASI). Added with rustup target add."
+    },
+    {
+      "term": "wasm-bindgen",
+      "cat": "dom",
+      "es": "Herramienta y crate que generan el pegamento entre Rust y JavaScript, incluidos tipos TypeScript, con #[wasm_bindgen].",
+      "en": "Tool and crate that generate the Rust and JavaScript glue, including TypeScript types, via #[wasm_bindgen]."
+    },
+    {
+      "term": "wasm-pack",
+      "cat": "dom",
+      "es": "Herramienta que compila a WebAssembly, ejecuta wasm-bindgen y empaqueta el resultado como paquete npm.",
+      "en": "Tool that builds to WebAssembly, runs wasm-bindgen and packages the result as an npm package."
+    },
+    {
+      "term": "web-sys",
+      "cat": "dom",
+      "es": "Bindings de Rust a las APIs del navegador (DOM, Canvas, fetch, WebGPU) para usar desde WebAssembly. js-sys cubre los objetos globales de JS.",
+      "en": "Rust bindings to browser APIs (DOM, Canvas, fetch, WebGPU) for use from WebAssembly. js-sys covers JS global objects."
+    },
+    {
+      "term": "wgpu",
+      "cat": "dom",
+      "es": "API de gráficos en Rust basada en WebGPU. Corre sobre Vulkan, Metal, D3D12 y OpenGL, y en navegador sobre WebGPU o WebGL2.",
+      "en": "Rust graphics API based on WebGPU. Runs over Vulkan, Metal, D3D12 and OpenGL, and in the browser over WebGPU or WebGL2."
+    },
+    {
+      "term": "WGSL",
+      "cat": "dom",
+      "es": "WebGPU Shading Language: el lenguaje de shaders de WebGPU, que es el que se escribe en wgpu.",
+      "en": "WebGPU Shading Language: the WebGPU shader language, which is what you write in wgpu."
+    },
+    {
+      "term": "naga",
+      "cat": "dom",
+      "es": "Traductor de shaders dentro de wgpu: convierte entre WGSL, SPIR-V, GLSL, HLSL y MSL.",
+      "en": "Shader translator inside wgpu: converts between WGSL, SPIR-V, GLSL, HLSL and MSL."
+    },
+    {
+      "term": "Bevy",
+      "cat": "dom",
+      "es": "Motor de juegos de datos con arquitectura ECS escrito en Rust, basado en wgpu. Alternativa open source a Unity o Unreal.",
+      "en": "Data-driven ECS game engine written in Rust, based on wgpu. Open-source alternative to Unity or Unreal."
+    },
+    {
+      "term": "ECS",
+      "cat": "dom",
+      "es": "Entity Component System: patrón donde entidades son ids, componentes son datos y sistemas son funciones que procesan componentes.",
+      "en": "Entity Component System: pattern where entities are ids, components are data and systems are functions that process components."
+    },
+    {
+      "term": "winit",
+      "cat": "dom",
+      "es": "Crate para crear ventanas y manejar eventos de entrada multiplataforma. Es el compañero habitual de wgpu.",
+      "en": "Crate to create windows and handle cross-platform input events. The usual companion of wgpu."
+    },
+    {
+      "term": "Tauri",
+      "cat": "dom",
+      "es": "Framework para apps de escritorio y móviles con backend en Rust y frontend web (React, Vue, etc.). Alternativa más ligera que Electron.",
+      "en": "Framework for desktop and mobile apps with a Rust backend and web frontend (React, Vue, etc.). A lighter alternative to Electron."
+    },
+    {
+      "term": "MCP",
+      "cat": "dom",
+      "es": "Model Context Protocol: estándar para que asistentes de IA usen herramientas, recursos y prompts expuestos por servidores externos.",
+      "en": "Model Context Protocol: standard for AI assistants to use tools, resources and prompts exposed by external servers."
+    },
+    {
+      "term": "rmcp",
+      "cat": "dom",
+      "es": "SDK oficial de Rust para MCP: construye servidores o clientes, con macros #[tool] y transportes stdio y Streamable HTTP.",
+      "en": "Official Rust SDK for MCP: build servers or clients, with #[tool] macros and stdio and Streamable HTTP transports."
+    },
+    {
+      "term": "Streamable HTTP",
+      "cat": "dom",
+      "es": "Transporte de MCP sobre HTTP para servidores remotos, junto al transporte stdio para procesos locales.",
+      "en": "MCP transport over HTTP for remote servers, alongside the stdio transport for local processes."
+    },
+    {
+      "term": "schemars",
+      "cat": "dom",
+      "es": "Crate que genera JSON Schema desde tus tipos de Rust. rmcp lo usa para describir los parámetros de cada herramienta.",
+      "en": "Crate that generates JSON Schema from your Rust types. rmcp uses it to describe each tool parameters."
+    },
+    {
+      "term": "SWC / Biome / Oxc",
+      "cat": "dom",
+      "es": "Herramientas del ecosistema JavaScript escritas en Rust (transpilador, formateador, linter, bundler). Muestran por qué Rust se ve en tu día a día frontend.",
+      "en": "JavaScript ecosystem tools written in Rust (transpiler, formatter, linter, bundler). They show why Rust appears in your day-to-day frontend work."
+    },
+    {
+      "term": "Candle",
+      "cat": "dom",
+      "es": "Framework de machine learning minimalista en Rust, de Hugging Face, para ejecutar modelos sin Python.",
+      "en": "Minimalist machine learning framework in Rust, from Hugging Face, to run models without Python."
+    },
+    {
+      "term": "Polars",
+      "cat": "dom",
+      "es": "Librería de DataFrames en Rust, muy rápida, con API para Python. Alternativa a pandas.",
+      "en": "Very fast DataFrame library in Rust, with a Python API. Alternative to pandas."
+    },
+    {
+      "term": "Leptos / Yew / Dioxus",
+      "cat": "dom",
+      "es": "Frameworks de UI web en Rust compilados a WebAssembly, con componentes y reactividad similares a React.",
+      "en": "Rust web UI frameworks compiled to WebAssembly, with components and reactivity similar to React."
+    },
+    {
+      "term": "Rustlings",
+      "cat": "dom",
+      "es": "Colección de ejercicios pequeños con errores de compilación que debes arreglar. Se corre en tu terminal y complementa a The Book.",
+      "en": "Collection of small exercises with compile errors you must fix. Runs in your terminal and complements The Book."
+    }
+  ]
+}
