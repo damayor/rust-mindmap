@@ -1,0 +1,232 @@
+{
+  "rows": [
+    {
+      "cpp": "std::unique_ptr<T>",
+      "rust": "Box<T>",
+      "es": "Dueño único en el heap. Sin use-after-move.",
+      "en": "Single owner on the heap. No use-after-move."
+    },
+    {
+      "cpp": "std::shared_ptr<T>",
+      "rust": "Rc<T> / Arc<T>",
+      "es": "Rc en un hilo, Arc entre hilos. Son contadores, no GC.",
+      "en": "Rc on one thread, Arc across threads. Counters, not a GC."
+    },
+    {
+      "cpp": "std::weak_ptr<T>",
+      "rust": "Weak<T>",
+      "es": "Rompe ciclos de Rc/Arc.",
+      "en": "Breaks Rc/Arc cycles."
+    },
+    {
+      "cpp": "std::vector<T>",
+      "rust": "Vec<T>",
+      "es": "Array dinámico. v.get(i) en vez de v.at(i).",
+      "en": "Dynamic array. v.get(i) instead of v.at(i)."
+    },
+    {
+      "cpp": "std::array<T,N>",
+      "rust": "[T; N]",
+      "es": "Tamaño fijo, vive en el stack.",
+      "en": "Fixed size, lives on the stack."
+    },
+    {
+      "cpp": "std::span<T>",
+      "rust": "&[T] / &mut [T]",
+      "es": "Vista contigua; el compilador vigila su validez.",
+      "en": "Contiguous view; the compiler guards its validity."
+    },
+    {
+      "cpp": "std::string",
+      "rust": "String",
+      "es": "UTF-8, dueño de su buffer.",
+      "en": "UTF-8, owns its buffer."
+    },
+    {
+      "cpp": "std::string_view",
+      "rust": "&str",
+      "es": "Vista prestada de texto UTF-8.",
+      "en": "Borrowed UTF-8 text view."
+    },
+    {
+      "cpp": "std::unordered_map",
+      "rust": "HashMap<K,V>",
+      "es": "Entry API en lugar de operator[].",
+      "en": "Entry API instead of operator[]."
+    },
+    {
+      "cpp": "std::map",
+      "rust": "BTreeMap<K,V>",
+      "es": "Ordenado por clave.",
+      "en": "Ordered by key."
+    },
+    {
+      "cpp": "std::optional<T>",
+      "rust": "Option<T>",
+      "es": "Some(x) / None. Con match o ?.",
+      "en": "Some(x) / None. With match or ?."
+    },
+    {
+      "cpp": "std::expected<T,E>",
+      "rust": "Result<T,E>",
+      "es": "Ok / Err y el operador ?.",
+      "en": "Ok / Err and the ? operator."
+    },
+    {
+      "cpp": "std::variant<A,B>",
+      "rust": "enum with data",
+      "es": "Mucho más ergonómico; match exhaustivo.",
+      "en": "Far more ergonomic; exhaustive match."
+    },
+    {
+      "cpp": "exceptions (throw / catch)",
+      "rust": "Result<T,E> / panic!",
+      "es": "Errores esperados con Result; bugs con panic.",
+      "en": "Expected errors with Result; bugs with panic."
+    },
+    {
+      "cpp": "class with virtual",
+      "rust": "trait + dyn Trait",
+      "es": "Herencia de interfaz sin herencia de datos.",
+      "en": "Interface inheritance without data inheritance."
+    },
+    {
+      "cpp": "implementation inheritance",
+      "rust": "composition + traits",
+      "es": "Rust no tiene herencia de structs.",
+      "en": "Rust has no struct inheritance."
+    },
+    {
+      "cpp": "template<typename T>",
+      "rust": "fn f<T: Trait>()",
+      "es": "Los bounds van en la firma.",
+      "en": "Bounds are in the signature."
+    },
+    {
+      "cpp": "concepts (requires)",
+      "rust": "trait bounds",
+      "es": "Lo que concepts intentan, Rust lo tiene desde el inicio.",
+      "en": "What concepts aim for, Rust has had from the start."
+    },
+    {
+      "cpp": "lambda [&](int x){}",
+      "rust": "|x| expr / move |x| expr",
+      "es": "Captura por referencia o por move; Fn, FnMut, FnOnce.",
+      "en": "Capture by reference or by move; Fn, FnMut, FnOnce."
+    },
+    {
+      "cpp": "destructor ~T()",
+      "rust": "impl Drop",
+      "es": "Se llama al salir de scope. No puede llamarse a mano.",
+      "en": "Runs when leaving scope. Cannot be called by hand."
+    },
+    {
+      "cpp": "std::move(x)",
+      "rust": "move by default",
+      "es": "Pasar un valor por valor ya lo mueve.",
+      "en": "Passing a value by value already moves it."
+    },
+    {
+      "cpp": "copy constructor",
+      "rust": "Clone / Copy",
+      "es": "Explícito (.clone()) o implícito solo para tipos Copy.",
+      "en": "Explicit (.clone()) or implicit only for Copy types."
+    },
+    {
+      "cpp": "const T&",
+      "rust": "&T",
+      "es": "Préstamo compartido, validado por el borrow checker.",
+      "en": "Shared borrow, validated by the borrow checker."
+    },
+    {
+      "cpp": "T&",
+      "rust": "&mut T",
+      "es": "Préstamo exclusivo.",
+      "en": "Exclusive borrow."
+    },
+    {
+      "cpp": "raw T*",
+      "rust": "*const T / *mut T",
+      "es": "Solo se desreferencia en unsafe.",
+      "en": "Only dereferenced in unsafe."
+    },
+    {
+      "cpp": "nullptr",
+      "rust": "None",
+      "es": "No hay null: la ausencia es Option.",
+      "en": "There is no null: absence is Option."
+    },
+    {
+      "cpp": "static_cast<T>(x)",
+      "rust": "x as T / T::from(x)",
+      "es": "as para numéricos; From/TryFrom para conversiones seguras.",
+      "en": "as for numerics; From/TryFrom for safe conversions."
+    },
+    {
+      "cpp": "constexpr",
+      "rust": "const / const fn",
+      "es": "Evaluación en compilación.",
+      "en": "Compile-time evaluation."
+    },
+    {
+      "cpp": "#define",
+      "rust": "macro_rules! / const",
+      "es": "Macros higiénicas sobre tokens.",
+      "en": "Hygienic macros over tokens."
+    },
+    {
+      "cpp": "namespace",
+      "rust": "mod",
+      "es": "Un módulo por archivo o carpeta.",
+      "en": "One module per file or folder."
+    },
+    {
+      "cpp": "#include and headers",
+      "rust": "use / mod",
+      "es": "No hay headers ni declaraciones adelantadas.",
+      "en": "No headers or forward declarations."
+    },
+    {
+      "cpp": "CMake / vcpkg / Conan",
+      "rust": "Cargo + crates.io",
+      "es": "Una sola herramienta para build, deps, tests y docs.",
+      "en": "One tool for build, deps, tests and docs."
+    },
+    {
+      "cpp": "Valgrind / ASan",
+      "rust": "borrow checker + Miri",
+      "es": "Los bugs de memoria se bloquean en compilación; Miri revisa unsafe.",
+      "en": "Memory bugs are blocked at compile time; Miri checks unsafe."
+    },
+    {
+      "cpp": "std::mutex + variable",
+      "rust": "Mutex<T>",
+      "es": "El mutex envuelve el dato protegido.",
+      "en": "The mutex wraps the protected data."
+    },
+    {
+      "cpp": "std::atomic<T>",
+      "rust": "AtomicU32, AtomicBool...",
+      "es": "Con Ordering explícito.",
+      "en": "With explicit Ordering."
+    },
+    {
+      "cpp": "std::async / coroutines",
+      "rust": "async/await + Tokio",
+      "es": "Futures perezosos; el runtime es una librería.",
+      "en": "Lazy Futures; the runtime is a library."
+    },
+    {
+      "cpp": "Emscripten",
+      "rust": "wasm-bindgen + wasm-pack",
+      "es": "Genera pegamento JS/TS con tipos.",
+      "en": "Generates typed JS/TS glue."
+    },
+    {
+      "cpp": "OpenGL / Vulkan",
+      "rust": "wgpu",
+      "es": "API tipo WebGPU que corre nativa y en el navegador.",
+      "en": "WebGPU-style API running native and in the browser."
+    }
+  ]
+}

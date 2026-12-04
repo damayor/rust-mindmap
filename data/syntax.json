@@ -1,0 +1,590 @@
+{
+  "groups": [
+    {
+      "id": "basic",
+      "color": "#4f9cf9",
+      "name": {
+        "es": "Fundamentos",
+        "en": "Basics"
+      }
+    },
+    {
+      "id": "own",
+      "color": "#f59e42",
+      "name": {
+        "es": "Ownership",
+        "en": "Ownership"
+      }
+    },
+    {
+      "id": "types",
+      "color": "#c078f0",
+      "name": {
+        "es": "Tipos y traits",
+        "en": "Types and traits"
+      }
+    },
+    {
+      "id": "err",
+      "color": "#ef6b6b",
+      "name": {
+        "es": "Errores",
+        "en": "Errors"
+      }
+    },
+    {
+      "id": "data",
+      "color": "#e8c547",
+      "name": {
+        "es": "Datos e iteradores",
+        "en": "Data and iterators"
+      }
+    },
+    {
+      "id": "conc",
+      "color": "#52c48a",
+      "name": {
+        "es": "Concurrencia",
+        "en": "Concurrency"
+      }
+    },
+    {
+      "id": "mod",
+      "color": "#3fc1c9",
+      "name": {
+        "es": "Módulos y Cargo",
+        "en": "Modules and Cargo"
+      }
+    },
+    {
+      "id": "adv",
+      "color": "#d98ab5",
+      "name": {
+        "es": "Macros y unsafe",
+        "en": "Macros and unsafe"
+      }
+    },
+    {
+      "id": "dom",
+      "color": "#9aa7ff",
+      "name": {
+        "es": "WASM y MCP",
+        "en": "WASM and MCP"
+      }
+    }
+  ],
+  "snippets": [
+    {
+      "id": "hello",
+      "group": "basic",
+      "title": {
+        "es": "Hola mundo y println!",
+        "en": "Hello world and println!"
+      },
+      "lang": "rust",
+      "code": "fn main() {\n    let name = \"Rust\";\n    println!(\"Hello, {name}!\");      // inline variable in the format string\n    println!(\"{} + {} = {}\", 1, 2, 3);\n    println!(\"{:?} {:#?}\", (1, \"a\"), vec![1, 2]); // Debug / pretty Debug\n    println!(\"{:>8.2}|{:<5}|{:^7}\", 3.14159, \"ab\", \"mid\"); // pad/align\n}",
+      "note": {
+        "es": "println! es una macro (lleva !). {} usa Display, {:?} usa Debug. Puedes poner el nombre de la variable dentro de las llaves.",
+        "en": "println! is a macro (note the !). {} uses Display, {:?} uses Debug. You can put the variable name inside the braces."
+      },
+      "cpp": "#include <iostream>\nint main() {\n    std::string name = \"C++\";\n    std::cout << \"Hello, \" << name << \"!\\n\";\n}",
+      "check": "file"
+    },
+    {
+      "id": "vars",
+      "group": "basic",
+      "title": {
+        "es": "Variables, constantes y shadowing",
+        "en": "Variables, constants and shadowing"
+      },
+      "lang": "rust",
+      "code": "let x = 5;               // immutable\nlet mut y = 10;          // mutable\ny += 1;\nconst MAX_USERS: u32 = 100;   // type required, UPPER_CASE\nlet x = x * 2;           // shadowing: a new binding, may even change type\nlet x = x.to_string();   // now x is a String\nlet big: u64 = 1_000_000;     // underscores for readability\nlet pi = 3.14_f32;\nlet ch = 'R';            // char is 4 bytes (a Unicode scalar)\nlet ok: bool = true;\nprintln!(\"{x} {y} {MAX_USERS} {big} {pi} {ch} {ok}\");",
+      "note": {
+        "es": "let es inmutable por defecto. mut abre la mutabilidad. Shadowing crea otra variable con el mismo nombre, no la muta.",
+        "en": "let is immutable by default. mut opts in to mutability. Shadowing creates another variable with the same name; it does not mutate."
+      },
+      "cpp": "const auto x = 5;       // immutable\nint y = 10;\ny += 1;\nconstexpr uint32_t MAX_USERS = 100;",
+      "check": "main"
+    },
+    {
+      "id": "tuples",
+      "group": "basic",
+      "title": {
+        "es": "Tuplas, arrays y slices",
+        "en": "Tuples, arrays and slices"
+      },
+      "lang": "rust",
+      "code": "let t: (i32, f64, bool) = (1, 2.5, true);\nlet (a, b, c) = t;            // destructuring\nlet first = t.0;\nlet arr = [1, 2, 3, 4, 5];    // [i32; 5], fixed size, on the stack\nlet zeros = [0u8; 8];         // [value; len]\nlet slice: &[i32] = &arr[1..3];   // view of elements 1 and 2\nprintln!(\"{a} {b} {c} {first} {} {} {:?}\", zeros.len(), arr[0], slice);",
+      "note": {
+        "es": "Las tuplas mezclan tipos; los arrays tienen un solo tipo y tamaño fijo. Un slice (&[T]) es una vista de una parte, sin copiar.",
+        "en": "Tuples mix types; arrays have one type and a fixed size. A slice (&[T]) is a view of part of it, with no copy."
+      },
+      "cpp": "std::tuple<int,double,bool> t{1, 2.5, true};\nauto [a, b, c] = t;\nstd::array<int,5> arr{1,2,3,4,5};\nstd::span<int> slice(arr.data()+1, 2);",
+      "check": "main"
+    },
+    {
+      "id": "flow",
+      "group": "basic",
+      "title": {
+        "es": "Control de flujo",
+        "en": "Control flow"
+      },
+      "lang": "rust",
+      "code": "let n = 7;\nlet kind = if n % 2 == 0 { \"even\" } else { \"odd\" };   // if is an expression\nfor i in 0..3 { println!(\"{i}\"); }                    // 0, 1, 2\nfor i in (0..=3).rev() { println!(\"{i}\"); }           // 3, 2, 1, 0\nlet mut count = 0;\nlet found = loop {\n    count += 1;\n    if count == 5 { break count * 10; }               // break with a value\n};\n'outer: for a in 0..3 {\n    for b in 0..3 {\n        if a * b == 2 { break 'outer; }               // labeled break\n    }\n}\nwhile count > 0 { count -= 1; }\nprintln!(\"{kind} {found}\");",
+      "note": {
+        "es": "No hay paréntesis en las condiciones y las llaves son obligatorias. if y loop devuelven valor. No existe el for de tres partes de C: se itera con rangos o iteradores.",
+        "en": "Conditions take no parentheses and braces are required. if and loop return values. There is no three-part C for: you iterate with ranges or iterators."
+      },
+      "cpp": "const char* kind = (n % 2 == 0) ? \"even\" : \"odd\";\nfor (int i = 0; i < 3; ++i) { /* ... */ }",
+      "check": "main"
+    },
+    {
+      "id": "fn",
+      "group": "basic",
+      "title": {
+        "es": "Funciones",
+        "en": "Functions"
+      },
+      "lang": "rust",
+      "code": "fn add(a: i32, b: i32) -> i32 {\n    a + b                      // no semicolon: this is the return value\n}\n\nfn greet(name: &str) {         // no -> means it returns ()\n    println!(\"Hi {name}\");\n}\n\nfn divide(a: i32, b: i32) -> Option<i32> {\n    if b == 0 { return None; } // early return needs 'return'\n    Some(a / b)\n}\n\nfn main() {\n    greet(\"Ana\");\n    println!(\"{} {:?}\", add(2, 3), divide(6, 0));\n}",
+      "note": {
+        "es": "La última expresión sin punto y coma es el resultado. Los tipos de parámetros y retorno siempre se escriben. No hay sobrecarga ni argumentos por defecto.",
+        "en": "The last expression without a semicolon is the result. Parameter and return types are always written. There is no overloading or default arguments."
+      },
+      "cpp": "int add(int a, int b) { return a + b; }\nvoid greet(std::string_view name);\nstd::optional<int> divide(int a, int b);",
+      "check": "file"
+    },
+    {
+      "id": "struct",
+      "group": "basic",
+      "title": {
+        "es": "Struct e impl",
+        "en": "Struct and impl"
+      },
+      "lang": "rust",
+      "code": "#[derive(Debug, Clone)]\nstruct Point { x: f32, y: f32 }\n\nimpl Point {\n    fn new(x: f32, y: f32) -> Self { Self { x, y } }                    // associated fn (constructor)\n    fn len(&self) -> f32 { (self.x * self.x + self.y * self.y).sqrt() } // read-only method\n    fn scale(&mut self, k: f32) { self.x *= k; self.y *= k; }           // mutating method\n    fn into_tuple(self) -> (f32, f32) { (self.x, self.y) }              // consumes self\n}\n\nfn main() {\n    let mut p = Point::new(3.0, 4.0);\n    p.scale(2.0);\n    println!(\"{:?} {}\", p, p.len());\n    let t = p.into_tuple();         // p is moved, cannot be used after this\n    println!(\"{:?}\", t);\n}",
+      "note": {
+        "es": "Los datos (struct) y los métodos (impl) se separan. &self, &mut self y self indican si el método lee, modifica o consume el valor. No hay constructores especiales: new es solo una convención.",
+        "en": "Data (struct) and methods (impl) are separate. &self, &mut self and self say whether the method reads, mutates or consumes the value. There are no special constructors: new is just a convention."
+      },
+      "cpp": "class Point {\n public:\n  Point(float x, float y) : x(x), y(y) {}\n  float len() const { return std::sqrt(x*x + y*y); }\n  void scale(float k) { x *= k; y *= k; }\n private:\n  float x, y;\n};",
+      "check": "file"
+    },
+    {
+      "id": "enum",
+      "group": "basic",
+      "title": {
+        "es": "Enums con datos y match",
+        "en": "Enums with data and match"
+      },
+      "lang": "rust",
+      "code": "enum Shape {\n    Circle(f64),\n    Rect { w: f64, h: f64 },\n    Unit,\n}\n\nfn area(s: &Shape) -> f64 {\n    match s {\n        Shape::Circle(r) => std::f64::consts::PI * r * r,\n        Shape::Rect { w, h } => w * h,\n        Shape::Unit => 0.0,\n    }                                   // must cover every variant\n}\n\nfn main() {\n    println!(\"{}\", area(&Shape::Rect { w: 2.0, h: 3.0 }));\n    let _ = (Shape::Circle(1.0), Shape::Unit);\n}",
+      "note": {
+        "es": "Cada variante puede cargar sus propios datos. match es exhaustivo: si agregas una variante, el compilador te marca todos los lugares que debes actualizar.",
+        "en": "Each variant can carry its own data. match is exhaustive: if you add a variant, the compiler points to every place to update."
+      },
+      "cpp": "using Shape = std::variant<Circle, Rect, Unit>;\ndouble area(const Shape& s) {\n    return std::visit(overloaded{\n        [](const Circle& c) { return M_PI * c.r * c.r; },\n        [](const Rect& r)   { return r.w * r.h; },\n        [](const Unit&)     { return 0.0; }}, s);\n}",
+      "check": "file"
+    },
+    {
+      "id": "option",
+      "group": "basic",
+      "title": {
+        "es": "Option, if let y let else",
+        "en": "Option, if let and let else"
+      },
+      "lang": "rust",
+      "code": "fn first_even(v: &[i32]) -> Option<i32> {\n    v.iter().copied().find(|n| n % 2 == 0)\n}\n\nfn main() {\n    let nums = [1, 3, 4];\n    if let Some(n) = first_even(&nums) { println!(\"found {n}\"); }\n\n    let Some(n) = first_even(&nums) else { return; };   // leave early if no match\n    println!(\"n = {n}\");\n\n    match first_even(&[1, 3]) {\n        Some(n) if n > 10 => println!(\"big\"),          // match guard\n        Some(n) => println!(\"{n}\"),\n        None => println!(\"none\"),\n    }\n    let age = 25;\n    let label = match age { 0..=12 => \"kid\", 13..=19 => \"teen\", _ => \"adult\" };\n    println!(\"{label}\");\n}",
+      "note": {
+        "es": "Option reemplaza a null. if let maneja un solo caso; let else extrae o sale, sin anidar. Los rangos y guards viven dentro de match.",
+        "en": "Option replaces null. if let handles a single case; let else extracts or exits, with no nesting. Ranges and guards live inside match."
+      },
+      "cpp": "std::optional<int> first_even(std::span<const int> v);\nif (auto n = first_even(nums)) { /* use *n */ }",
+      "check": "file"
+    },
+    {
+      "id": "move",
+      "group": "own",
+      "title": {
+        "es": "Move, Copy y Clone",
+        "en": "Move, Copy and Clone"
+      },
+      "lang": "rust",
+      "code": "let s1 = String::from(\"hi\");\nlet s2 = s1;             // MOVE: s1 is no longer valid\n// println!(\"{s1}\");     // error[E0382]: borrow of moved value: `s1`\nlet s3 = s2.clone();     // explicit deep copy\nlet n1 = 5;\nlet n2 = n1;             // i32 is Copy: both stay valid\nprintln!(\"{s2} {s3} {n1} {n2}\");\n\nfn take(s: String) { println!(\"{s}\"); }\nlet name = String::from(\"Ana\");\ntake(name);              // ownership moves into the function\n// take(name);           // error: value used after move",
+      "note": {
+        "es": "Asignar o pasar por valor un tipo que no es Copy lo mueve. Para seguir usando el original, presta con & o clona de forma explícita.",
+        "en": "Assigning or passing a non-Copy type by value moves it. To keep using the original, borrow with & or clone explicitly."
+      },
+      "cpp": "std::string s1 = \"hi\";\nstd::string s2 = std::move(s1);  // s1 is \"valid but unspecified\"\nstd::cout << s1;                 // compiles, no error",
+      "check": "main"
+    },
+    {
+      "id": "borrow",
+      "group": "own",
+      "title": {
+        "es": "Referencias: &T y &mut T",
+        "en": "References: &T and &mut T"
+      },
+      "lang": "rust",
+      "code": "fn length(s: &str) -> usize { s.len() }        // shared borrow (read)\nfn shout(s: &mut String) { s.push('!'); }      // exclusive borrow (write)\n\nfn main() {\n    let mut s = String::from(\"hola\");\n    let n = length(&s);        // lend, keep ownership\n    shout(&mut s);             // lend mutably\n    println!(\"{s} {n}\");\n}",
+      "note": {
+        "es": "Pasa &x para prestar sin mover. Puedes tener muchas &T o una sola &mut T, nunca ambas a la vez. Prefiere &str sobre &String en parámetros.",
+        "en": "Pass &x to lend without moving. You can have many &T or a single &mut T, never both at once. Prefer &str over &String in parameters."
+      },
+      "cpp": "size_t length(const std::string& s);   // const T&\nvoid shout(std::string& s);             // T&",
+      "check": "file"
+    },
+    {
+      "id": "borrowerr",
+      "group": "own",
+      "title": {
+        "es": "Errores típicos del borrow checker",
+        "en": "Typical borrow checker errors"
+      },
+      "lang": "rust",
+      "code": "let mut v = vec![1, 2, 3];\nlet first = &v[0];       // shared borrow starts\n// v.push(4);            // error[E0502]: cannot borrow `v` as mutable\nprintln!(\"{first}\");     // last use: the borrow ends here (NLL)\nv.push(4);               // OK now\n\nlet r1 = &mut v;\n// let r2 = &mut v;      // error[E0499]: second mutable borrow\nr1.push(5);\n\n// Fix idea: copy the value you need, or end the borrow earlier\nlet first_copy = v[0];\nv.push(first_copy);",
+      "note": {
+        "es": "Cuando falla, corre rustc --explain E0502 (o el código que veas) para ver una explicación con ejemplos. El borrow termina en su último uso, no al final del bloque.",
+        "en": "When it fails, run rustc --explain E0502 (or the code you see) for an explanation with examples. A borrow ends at its last use, not at the end of the block."
+      },
+      "cpp": "auto& first = v[0];\nv.push_back(4);   // may reallocate: 'first' dangles (UB) and compiles fine",
+      "check": "main"
+    },
+    {
+      "id": "lifetime",
+      "group": "own",
+      "title": {
+        "es": "Lifetimes",
+        "en": "Lifetimes"
+      },
+      "lang": "rust",
+      "code": "fn longest<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() >= b.len() { a } else { b }\n}\n\nstruct Parser<'a> { input: &'a str }           // a struct that borrows data\n\nimpl<'a> Parser<'a> {\n    fn first_word(&self) -> &str {             // elided: tied to &self\n        self.input.split(' ').next().unwrap_or(\"\")\n    }\n}\n\nfn main() {\n    let s1 = String::from(\"long string\");\n    let res;\n    {\n        let s2 = String::from(\"xyz\");\n        res = longest(s1.as_str(), s2.as_str());\n        println!(\"{res}\");                     // OK: used while s2 is alive\n    }\n    let p = Parser { input: \"hello world\" };\n    println!(\"{}\", p.first_word());\n}",
+      "note": {
+        "es": "'a no cambia cuánto vive nada: solo le explica al compilador cómo se relacionan las referencias. Si no logras que compile, devuelve un String dueño.",
+        "en": "'a does not change how long anything lives: it only tells the compiler how references relate. If it will not compile, return an owned String."
+      },
+      "cpp": "",
+      "check": "file"
+    },
+    {
+      "id": "smart",
+      "group": "own",
+      "title": {
+        "es": "Box, Rc, Arc, RefCell y Mutex",
+        "en": "Box, Rc, Arc, RefCell and Mutex"
+      },
+      "lang": "rust",
+      "code": "use std::cell::RefCell;\nuse std::rc::Rc;\nuse std::sync::{Arc, Mutex};\n\nfn main() {\n    let b = Box::new(5);                              // heap, single owner\n    let shared = Rc::new(RefCell::new(vec![1, 2]));   // shared, single thread\n    let other = Rc::clone(&shared);                   // +1 ref count, no deep copy\n    other.borrow_mut().push(3);                       // borrow rules checked at runtime\n    println!(\"{} {:?} {}\", b, shared.borrow(), Rc::strong_count(&shared));\n\n    let counter = Arc::new(Mutex::new(0));            // shared across threads\n    *counter.lock().unwrap() += 1;\n    println!(\"{}\", counter.lock().unwrap());\n}",
+      "note": {
+        "es": "Box<T> es unique_ptr, Rc<T> es shared_ptr de un hilo y Arc<T> es shared_ptr atómico. El Mutex envuelve el dato que protege, así no puedes olvidar el lock.",
+        "en": "Box<T> is unique_ptr, Rc<T> is single-thread shared_ptr and Arc<T> is atomic shared_ptr. The Mutex wraps the data it protects, so you cannot forget the lock."
+      },
+      "cpp": "auto b = std::make_unique<int>(5);\nauto shared = std::make_shared<std::vector<int>>(std::vector{1, 2});\nstd::mutex m; int counter = 0;   // mutex and data are separate",
+      "check": "file"
+    },
+    {
+      "id": "generics",
+      "group": "types",
+      "title": {
+        "es": "Generics y trait bounds",
+        "en": "Generics and trait bounds"
+      },
+      "lang": "rust",
+      "code": "use std::fmt::Display;\n\nfn largest<T: PartialOrd + Copy>(items: &[T]) -> T {\n    let mut m = items[0];\n    for &i in items { if i > m { m = i; } }\n    m\n}\n\nfn show_all<T>(items: &[T]) where T: Display {      // same bound, 'where' style\n    for i in items { println!(\"{i}\"); }\n}\n\nstruct Wrapper<T> { value: T }\n\nfn main() {\n    println!(\"{}\", largest(&[3, 9, 2]));\n    show_all(&[\"a\", \"b\"]);\n    let w = Wrapper { value: 1.5 };\n    let n = \"42\".parse::<i32>().unwrap();           // turbofish picks the type\n    println!(\"{} {n}\", w.value);\n}",
+      "note": {
+        "es": "Los bounds (T: Trait) se declaran en la firma, no se descubren al instanciar como en los templates de C++. Por eso los errores son cortos y claros.",
+        "en": "Bounds (T: Trait) are declared in the signature, not discovered at instantiation like C++ templates. That is why errors are short and clear."
+      },
+      "cpp": "template <typename T> requires std::totally_ordered<T>\nT largest(std::span<const T> items);",
+      "check": "file"
+    },
+    {
+      "id": "traits",
+      "group": "types",
+      "title": {
+        "es": "Traits, impl Trait y dyn Trait",
+        "en": "Traits, impl Trait and dyn Trait"
+      },
+      "lang": "rust",
+      "code": "trait Animal {\n    fn name(&self) -> String;\n    fn speak(&self) -> String {                      // default method\n        format!(\"{} makes a sound\", self.name())\n    }\n}\n\nstruct Dog;\nstruct Cat;\nimpl Animal for Dog { fn name(&self) -> String { \"Dog\".into() } }\nimpl Animal for Cat {\n    fn name(&self) -> String { \"Cat\".into() }\n    fn speak(&self) -> String { \"Meow\".into() }      // override\n}\n\nfn intro(a: &impl Animal) { println!(\"{}\", a.speak()); }   // static dispatch (generic)\n\nfn main() {\n    intro(&Dog);\n    let zoo: Vec<Box<dyn Animal>> = vec![Box::new(Dog), Box::new(Cat)];  // dynamic dispatch\n    for a in &zoo { println!(\"{}\", a.speak()); }\n}",
+      "note": {
+        "es": "impl Trait y los generics se resuelven en compilación (rápidos). dyn Trait usa vtable y permite colecciones heterogéneas, como las clases base de C++.",
+        "en": "impl Trait and generics are resolved at compile time (fast). dyn Trait uses a vtable and allows heterogeneous collections, like C++ base classes."
+      },
+      "cpp": "struct Animal { virtual ~Animal() = default;\n    virtual std::string name() const = 0;\n    virtual std::string speak() const; };\nstruct Dog : Animal { std::string name() const override; };\nstd::vector<std::unique_ptr<Animal>> zoo;",
+      "check": "file"
+    },
+    {
+      "id": "derive",
+      "group": "types",
+      "title": {
+        "es": "derive, Display y From",
+        "en": "derive, Display and From"
+      },
+      "lang": "rust",
+      "code": "use std::fmt;\n\n#[derive(Debug, Clone, PartialEq, Default)]\nstruct User { name: String, age: u32 }\n\nimpl fmt::Display for User {\n    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {\n        write!(f, \"{} ({})\", self.name, self.age)\n    }\n}\n\nimpl From<(&str, u32)> for User {\n    fn from((name, age): (&str, u32)) -> Self {\n        User { name: name.to_string(), age }\n    }\n}\n\nfn main() {\n    let u: User = (\"Ana\", 30).into();     // From gives you Into for free\n    println!(\"{u} {:?} {}\", u, u == User::default());\n}",
+      "note": {
+        "es": "#[derive] genera implementaciones de traits comunes sin escribirlas. Display es para texto de usuario; implementar From te da Into gratis.",
+        "en": "#[derive] generates common trait implementations for you. Display is for user-facing text; implementing From gives you Into for free."
+      },
+      "cpp": "",
+      "check": "file"
+    },
+    {
+      "id": "result",
+      "group": "err",
+      "title": {
+        "es": "Result y el operador ?",
+        "en": "Result and the ? operator"
+      },
+      "lang": "rust",
+      "code": "use std::{fs, io};\nuse std::num::ParseIntError;\n\nfn read_number(path: &str) -> Result<i32, Box<dyn std::error::Error>> {\n    let text = fs::read_to_string(path)?;     // io::Error is returned early if it fails\n    let n = text.trim().parse::<i32>()?;      // ParseIntError too\n    Ok(n)\n}\n\nfn parse(s: &str) -> Result<i32, ParseIntError> { s.parse() }\n\nfn main() -> Result<(), io::Error> {\n    match parse(\"12x\") {\n        Ok(n) => println!(\"{n}\"),\n        Err(e) => println!(\"bad number: {e}\"),\n    }\n    if let Err(e) = read_number(\"missing.txt\") { println!(\"{e}\"); }\n    let v: Vec<i32> = \"1,2,3\".split(',').map(|s| s.parse().unwrap()).collect();\n    println!(\"{:?}\", v);\n    Ok(())\n}",
+      "note": {
+        "es": "? es \"si hay error, retórnalo ya\". Reemplaza try/catch. unwrap hace panic: úsalo solo en pruebas o cuando un fallo sea un bug.",
+        "en": "? means \"if there is an error, return it now\". It replaces try/catch. unwrap panics: use it only in tests or when a failure is a bug."
+      },
+      "cpp": "std::expected<int, std::error_code> read_number(const std::string& p);\n// or exceptions: try { ... } catch (const std::exception& e) { ... }",
+      "check": "file"
+    },
+    {
+      "id": "errors2",
+      "group": "err",
+      "title": {
+        "es": "Errores propios: thiserror y anyhow",
+        "en": "Custom errors: thiserror and anyhow"
+      },
+      "lang": "rust",
+      "code": "// Cargo.toml: thiserror = \"2\"   anyhow = \"1\"\nuse anyhow::{Context, Result};\nuse thiserror::Error;\n\n#[derive(Debug, Error)]\nenum ConfigError {\n    #[error(\"config file not found: {0}\")]\n    NotFound(String),\n    #[error(\"invalid port\")]\n    BadPort(#[from] std::num::ParseIntError),   // enables ? conversion\n}\n\nfn parse_port(s: &str) -> Result<u16, ConfigError> {\n    Ok(s.parse()?)                               // ParseIntError -> ConfigError via From\n}\n\nfn run() -> Result<()> {                         // anyhow::Result in application code\n    let port = parse_port(\"80\").context(\"reading port\")?;\n    println!(\"{port}\");\n    Ok(())\n}",
+      "note": {
+        "es": "Para librerías, define un enum de errores con thiserror. Para aplicaciones, usa anyhow::Result y .context() para añadir contexto. Revisa en docs.rs la versión actual de cada crate.",
+        "en": "For libraries, define an error enum with thiserror. For applications, use anyhow::Result and .context() to add context. Check docs.rs for the current version of each crate."
+      },
+      "cpp": "",
+      "check": null
+    },
+    {
+      "id": "strings",
+      "group": "data",
+      "title": {
+        "es": "Strings: String y &str",
+        "en": "Strings: String and &str"
+      },
+      "lang": "rust",
+      "code": "let s = String::from(\"héllo\");     // owned, growable, UTF-8\nlet view: &str = &s;               // borrowed view (deref coercion)\nlet lit: &'static str = \"literal\"; // lives in the program binary\nlet n_bytes = s.len();             // bytes, not chars: 6\nlet n_chars = s.chars().count();   // 5\nlet up = s.to_uppercase();\nlet joined = format!(\"{s}-{lit}\");\nlet first3: String = s.chars().take(3).collect();\n// s[0]  does not compile: UTF-8 chars have variable width\nprintln!(\"{view} {n_bytes} {n_chars} {up} {joined} {first3}\");",
+      "note": {
+        "es": "Usa &str en los parámetros de función y String cuando necesites ser dueño. No se indexa por posición: usa chars(), bytes() o rangos de bytes válidos.",
+        "en": "Use &str in function parameters and String when you need ownership. You cannot index by position: use chars(), bytes() or valid byte ranges."
+      },
+      "cpp": "std::string s = \"hello\";\nstd::string_view view = s;\nauto c = s[0];   // fine in C++ (bytes)",
+      "check": "main"
+    },
+    {
+      "id": "collections",
+      "group": "data",
+      "title": {
+        "es": "Vec, HashMap y HashSet",
+        "en": "Vec, HashMap and HashSet"
+      },
+      "lang": "rust",
+      "code": "use std::collections::{HashMap, HashSet};\n\nfn main() {\n    let mut v: Vec<i32> = Vec::new();\n    v.push(1);\n    let mut v2 = vec![3, 1, 2];\n    v2.sort();\n\n    let mut counts: HashMap<String, u32> = HashMap::new();\n    for w in \"a b a c b a\".split_whitespace() {\n        *counts.entry(w.to_string()).or_insert(0) += 1;   // Entry API: insert if missing\n    }\n    let uniq: HashSet<_> = v2.iter().collect();\n    if let Some(n) = counts.get(\"a\") { println!(\"{n}\"); }\n    println!(\"{:?} {:?} {}\", v, v2, uniq.len());\n}",
+      "note": {
+        "es": "v[i] hace panic si el índice no existe; v.get(i) devuelve Option. entry().or_insert() evita buscar la clave dos veces.",
+        "en": "v[i] panics if the index does not exist; v.get(i) returns an Option. entry().or_insert() avoids looking up the key twice."
+      },
+      "cpp": "std::unordered_map<std::string, uint32_t> counts;\ncounts[w] += 1;",
+      "check": "file"
+    },
+    {
+      "id": "iter",
+      "group": "data",
+      "title": {
+        "es": "Closures e iteradores",
+        "en": "Closures and iterators"
+      },
+      "lang": "rust",
+      "code": "let nums = vec![1, 2, 3, 4, 5, 6];\nlet total: i32 = nums.iter().filter(|n| *n % 2 == 0).map(|n| n * n).sum();\nlet strs: Vec<String> = nums.iter().map(|n| format!(\"#{n}\")).collect();\n\nlet factor = 3;\nlet triple = |x: i32| x * factor;          // Fn: borrows 'factor'\nlet mut log = Vec::new();\nlet mut push = |x| log.push(x);            // FnMut: mutates captured state\npush(1);\nlet name = String::from(\"Ana\");\nlet owned = move || println!(\"{name}\");    // move: takes ownership of 'name'\nowned();\nprintln!(\"{total} {} {} {:?}\", strs.len(), triple(4), log);\n\nfor (i, n) in nums.iter().enumerate().skip(1).step_by(2) {\n    println!(\"{i}: {n}\");\n}",
+      "note": {
+        "es": "Los iteradores son perezosos: nada corre hasta collect, sum o un for. iter() presta (&T), iter_mut() presta mutable y into_iter() consume la colección.",
+        "en": "Iterators are lazy: nothing runs until collect, sum or a for loop. iter() borrows (&T), iter_mut() borrows mutably and into_iter() consumes the collection."
+      },
+      "cpp": "auto total = std::ranges::fold_left(\n    nums | std::views::filter([](int n){ return n % 2 == 0; })\n         | std::views::transform([](int n){ return n * n; }), 0, std::plus{});",
+      "check": "main"
+    },
+    {
+      "id": "threads",
+      "group": "conc",
+      "title": {
+        "es": "Hilos, Arc<Mutex> y canales",
+        "en": "Threads, Arc<Mutex> and channels"
+      },
+      "lang": "rust",
+      "code": "use std::sync::{mpsc, Arc, Mutex};\nuse std::thread;\n\nfn main() {\n    let counter = Arc::new(Mutex::new(0));\n    let mut handles = vec![];\n    for _ in 0..4 {\n        let c = Arc::clone(&counter);\n        handles.push(thread::spawn(move || {          // move: the closure owns 'c'\n            *c.lock().unwrap() += 1;\n        }));\n    }\n    for h in handles { h.join().unwrap(); }\n    println!(\"total = {}\", *counter.lock().unwrap());\n\n    let (tx, rx) = mpsc::channel();                   // message passing\n    thread::spawn(move || { tx.send(\"hello from thread\").unwrap(); });\n    println!(\"{}\", rx.recv().unwrap());\n}",
+      "note": {
+        "es": "Si intentas compartir un Rc o mutar sin Mutex entre hilos, el compilador se niega (Send/Sync). Para paralelismo de datos, prueba el crate rayon con par_iter().",
+        "en": "If you try to share an Rc or mutate without a Mutex across threads, the compiler refuses (Send/Sync). For data parallelism, try the rayon crate with par_iter()."
+      },
+      "cpp": "std::mutex m; int counter = 0;\nstd::vector<std::thread> ts;\nfor (int i = 0; i < 4; ++i)\n    ts.emplace_back([&]{ std::lock_guard g(m); ++counter; });",
+      "check": "file"
+    },
+    {
+      "id": "async",
+      "group": "conc",
+      "title": {
+        "es": "async/await con Tokio",
+        "en": "async/await with Tokio"
+      },
+      "lang": "rust",
+      "code": "// Cargo.toml: tokio = { version = \"1\", features = [\"full\"] }\nuse tokio::time::{sleep, Duration};\n\nasync fn fetch(id: u32) -> u32 {\n    sleep(Duration::from_millis(100)).await;        // yields to the runtime\n    id * 2\n}\n\n#[tokio::main]\nasync fn main() {\n    let (a, b) = tokio::join!(fetch(1), fetch(2));  // both run concurrently\n    let task = tokio::spawn(async move { fetch(3).await });\n    println!(\"{a} {b} {}\", task.await.unwrap());\n}",
+      "note": {
+        "es": "Llamar a una async fn no ejecuta nada: devuelve un Future perezoso que avanza con .await. Nunca bloquees el hilo del runtime con código síncrono pesado.",
+        "en": "Calling an async fn runs nothing: it returns a lazy Future that advances on .await. Never block the runtime thread with heavy synchronous code."
+      },
+      "cpp": "",
+      "check": null
+    },
+    {
+      "id": "rust2024",
+      "group": "conc",
+      "title": {
+        "es": "Novedades útiles: let chains y async closures",
+        "en": "Handy new features: let chains and async closures"
+      },
+      "lang": "rust",
+      "code": "fn main() {\n    let a = Some(3);\n    let b: Result<i32, ()> = Ok(4);\n    if let Some(x) = a && let Ok(y) = b && x < y {   // let chains (edition 2024)\n        println!(\"{x} < {y}\");\n    }\n    let _make = async |n: u32| n + 1;                // async closure (Rust 1.85+)\n}",
+      "note": {
+        "es": "Las let chains requieren edition = \"2024\" en Cargo.toml. Las async closures (async || {}) llegaron con Rust 1.85 y pueden tomar prestado de su entorno.",
+        "en": "Let chains require edition = \"2024\" in Cargo.toml. Async closures (async || {}) arrived with Rust 1.85 and can borrow from their environment."
+      },
+      "cpp": "",
+      "check": "file"
+    },
+    {
+      "id": "modules",
+      "group": "mod",
+      "title": {
+        "es": "Módulos y visibilidad",
+        "en": "Modules and visibility"
+      },
+      "lang": "rust",
+      "code": "mod geometry {\n    pub struct Circle { pub r: f64 }\n    impl Circle {\n        pub fn area(&self) -> f64 { std::f64::consts::PI * self.r * self.r }\n    }\n    pub mod units {\n        pub const PI_ISH: f64 = 3.14;\n        pub fn double(x: f64) -> f64 { super::helper(x) * 2.0 }   // super:: = parent module\n    }\n    fn helper(x: f64) -> f64 { x }       // private to 'geometry'\n}\n\nuse geometry::{units, Circle};\n\nfn main() {\n    let c = Circle { r: 2.0 };\n    println!(\"{} {} {}\", c.area(), units::double(1.5), units::PI_ISH);\n}",
+      "note": {
+        "es": "Todo es privado por defecto: pub abre el acceso. En proyectos reales cada mod suele ser un archivo (geometry.rs) o carpeta. No hay headers ni forward declarations.",
+        "en": "Everything is private by default: pub opens access. In real projects each mod is usually a file (geometry.rs) or folder. There are no headers or forward declarations."
+      },
+      "cpp": "namespace geometry { class Circle { /* ... */ }; }\n// plus a .h and a .cpp per module",
+      "check": "file"
+    },
+    {
+      "id": "cargo",
+      "group": "mod",
+      "title": {
+        "es": "Comandos de Cargo y rustup",
+        "en": "Cargo and rustup commands"
+      },
+      "lang": "sh",
+      "code": "cargo new hello && cd hello       # new binary project (cargo new --lib for a library)\ncargo check                       # type-check only: very fast, use it all day\ncargo run                         # build and run (debug)\ncargo run --release               # optimized build\ncargo test                        # unit, integration and doc tests\ncargo fmt                         # format\ncargo clippy -- -D warnings       # lints as errors (use in CI)\ncargo add serde --features derive # add a dependency\ncargo tree                        # dependency tree\ncargo doc --open                  # build and open docs\nrustup update                     # update the toolchain\nrustup target add wasm32-unknown-unknown\nrustc --explain E0382             # explain an error code",
+      "note": {
+        "es": "cargo check es la costumbre más útil: te da los errores del compilador sin generar el binario. En CI: fmt --check, clippy y test.",
+        "en": "cargo check is the most useful habit: it gives compiler errors without producing a binary. In CI: fmt --check, clippy and test."
+      },
+      "cpp": "",
+      "check": null
+    },
+    {
+      "id": "cargotoml",
+      "group": "mod",
+      "title": {
+        "es": "Cargo.toml típico",
+        "en": "Typical Cargo.toml"
+      },
+      "lang": "toml",
+      "code": "[package]\nname = \"hello\"\nversion = \"0.1.0\"\nedition = \"2024\"\n\n[dependencies]\nserde = { version = \"1\", features = [\"derive\"] }\nserde_json = \"1\"\ntokio = { version = \"1\", features = [\"full\"] }\nanyhow = \"1\"\n\n[profile.release]\nopt-level = 3\nlto = true",
+      "note": {
+        "es": "edition fija la versión del lenguaje del crate. Las versiones usan SemVer: \"1\" acepta 1.x.y compatibles. Cargo.lock guarda las versiones exactas.",
+        "en": "edition sets the crate language version. Versions use SemVer: \"1\" accepts compatible 1.x.y. Cargo.lock stores the exact versions."
+      },
+      "cpp": "",
+      "check": null
+    },
+    {
+      "id": "macro",
+      "group": "adv",
+      "title": {
+        "es": "macro_rules! y atributos",
+        "en": "macro_rules! and attributes"
+      },
+      "lang": "rust",
+      "code": "macro_rules! square_all {\n    ($($x:expr),* $(,)?) => { vec![$($x * $x),*] };\n}\n\n#[derive(Debug)]          // attribute: derive macro\n#[allow(dead_code)]       // attribute: silence a lint\nstruct Config { port: u16 }\n\n#[cfg(target_os = \"linux\")]\nfn platform() -> &'static str { \"linux\" }\n#[cfg(not(target_os = \"linux\"))]\nfn platform() -> &'static str { \"other\" }\n\nfn main() {\n    let v = square_all![1, 2, 3];\n    println!(\"{:?} {} {:?}\", v, platform(), Config { port: 80 });\n}",
+      "note": {
+        "es": "Las macros se invocan con ! y los atributos con #[ ]. cargo expand muestra el código que genera una macro.",
+        "en": "Macros are invoked with ! and attributes with #[ ]. cargo expand shows the code a macro generates."
+      },
+      "cpp": "#define SQUARE(x) ((x) * (x))   // text substitution, not hygienic",
+      "check": "file"
+    },
+    {
+      "id": "unsafe",
+      "group": "adv",
+      "title": {
+        "es": "unsafe, punteros crudos y FFI",
+        "en": "unsafe, raw pointers and FFI"
+      },
+      "lang": "rust",
+      "code": "use std::ffi::c_int;\n\nunsafe extern \"C\" {\n    fn abs(x: c_int) -> c_int;          // a function from the C library\n}\n\n#[repr(C)]                              // C-compatible layout\nstruct Vec2 { x: f32, y: f32 }\n\nfn main() {\n    let r = unsafe { abs(-3) };         // calling foreign code is unsafe\n    let n = 10;\n    let p = &n as *const i32;           // creating a raw pointer is safe\n    let v = unsafe { *p };              // dereferencing it is not\n    let _ = Vec2 { x: 0.0, y: 0.0 };\n    println!(\"{r} {v}\");\n}",
+      "note": {
+        "es": "unsafe no apaga el compilador: solo habilita 5 operaciones extra. Mantén los bloques unsafe pequeños y envuélvelos en una API segura. Para C++ de verdad, mira los crates cxx y bindgen.",
+        "en": "unsafe does not turn the compiler off: it only enables 5 extra operations. Keep unsafe blocks small and wrap them in a safe API. For real C++, look at the cxx and bindgen crates."
+      },
+      "cpp": "extern \"C\" int abs(int);",
+      "check": "file"
+    },
+    {
+      "id": "wasm",
+      "group": "dom",
+      "title": {
+        "es": "WebAssembly con wasm-bindgen",
+        "en": "WebAssembly with wasm-bindgen"
+      },
+      "lang": "rust",
+      "code": "// Cargo.toml: [lib] crate-type = [\"cdylib\"]   wasm-bindgen = \"0.2\"\nuse wasm_bindgen::prelude::*;\n\n#[wasm_bindgen]\npub fn fibonacci(n: u32) -> u64 {\n    let (mut a, mut b) = (0u64, 1u64);\n    for _ in 0..n { (a, b) = (b, a + b); }\n    a\n}\n\n#[wasm_bindgen]\npub struct Counter { n: u32 }\n\n#[wasm_bindgen]\nimpl Counter {\n    #[wasm_bindgen(constructor)]\n    pub fn new() -> Counter { Counter { n: 0 } }\n    pub fn inc(&mut self) -> u32 { self.n += 1; self.n }\n}",
+      "note": {
+        "es": "Compila con wasm-pack build --target web. Ojo: un u64 de Rust llega a JavaScript como BigInt. Las clases exportadas necesitan .free() desde JS cuando ya no se usan.",
+        "en": "Build with wasm-pack build --target web. Careful: a Rust u64 reaches JavaScript as a BigInt. Exported classes need .free() from JS when no longer used."
+      },
+      "cpp": "",
+      "check": null
+    },
+    {
+      "id": "wasmts",
+      "group": "dom",
+      "title": {
+        "es": "Usar el paquete wasm desde TypeScript",
+        "en": "Using the wasm package from TypeScript"
+      },
+      "lang": "ts",
+      "code": "// after: wasm-pack build --target web\nimport init, { fibonacci, Counter } from \"./pkg/my_crate.js\";\n\nawait init();                          // loads and instantiates the .wasm\nconsole.log(fibonacci(40));            // bigint, e.g. 102334155n\nconst c = new Counter();\nconsole.log(c.inc());\nc.free();                              // release Rust memory",
+      "note": {
+        "es": "wasm-bindgen genera también los tipos .d.ts, así tu app React o Three.js tiene autocompletado de la función Rust.",
+        "en": "wasm-bindgen also emits .d.ts types, so your React or Three.js app gets autocomplete for the Rust function."
+      },
+      "cpp": "",
+      "check": null
+    },
+    {
+      "id": "mcp",
+      "group": "dom",
+      "title": {
+        "es": "Dependencias para un servidor MCP (rmcp)",
+        "en": "Dependencies for an MCP server (rmcp)"
+      },
+      "lang": "toml",
+      "code": "[dependencies]\nrmcp = { version = \"3\", features = [\"server\", \"macros\", \"schemars\", \"transport-io\"] }\ntokio = { version = \"1\", features = [\"full\"] }\nserde = { version = \"1\", features = [\"derive\"] }",
+      "note": {
+        "es": "Features verificados en docs.rs: server, macros (#[tool]), schemars (JSON Schema de los parámetros) y transport-io (stdio). La API cambió entre versiones del SDK: sigue los ejemplos del repositorio oficial, github.com/modelcontextprotocol/rust-sdk.",
+        "en": "Features verified on docs.rs: server, macros (#[tool]), schemars (JSON Schema for parameters) and transport-io (stdio). The API changed across SDK versions: follow the examples in the official repository, github.com/modelcontextprotocol/rust-sdk."
+      },
+      "cpp": "",
+      "check": null
+    }
+  ]
+}

@@ -1,0 +1,415 @@
+{
+  "resources": [
+    {
+      "id": "book",
+      "name": "The Rust Programming Language (\"The Book\")",
+      "url": "https://doc.rust-lang.org/book/",
+      "desc": {
+        "es": "El libro oficial. Léelo en orden hasta el capítulo de concurrencia.",
+        "en": "The official book. Read it in order up to the concurrency chapter."
+      }
+    },
+    {
+      "id": "rbe",
+      "name": "Rust by Example",
+      "url": "https://doc.rust-lang.org/rust-by-example/",
+      "desc": {
+        "es": "Ejemplos ejecutables de cada concepto, ideales para consultar sintaxis.",
+        "en": "Runnable examples of every concept, ideal to look up syntax."
+      }
+    },
+    {
+      "id": "rustlings",
+      "name": "Rustlings",
+      "url": "https://github.com/rust-lang/rustlings",
+      "desc": {
+        "es": "Ejercicios pequeños con errores de compilación que debes arreglar.",
+        "en": "Small exercises with compile errors you must fix."
+      }
+    },
+    {
+      "id": "comp",
+      "name": "Comprehensive Rust (Google)",
+      "url": "https://google.github.io/comprehensive-rust/",
+      "desc": {
+        "es": "Curso de varios días pensado para quienes ya programan en C++ o Java.",
+        "en": "Multi-day course designed for people who already code in C++ or Java."
+      }
+    },
+    {
+      "id": "mscpp",
+      "name": "Rust Training for C and C++ Programmers (Microsoft)",
+      "url": "https://microsoft.github.io/RustTraining/c-cpp-book/",
+      "desc": {
+        "es": "Libro que mapea smart pointers, RAII y move semantics de C++ a Rust.",
+        "en": "Book mapping C++ smart pointers, RAII and move semantics to Rust."
+      }
+    },
+    {
+      "id": "brown",
+      "name": "C++ to Rust Phrasebook",
+      "url": "https://cel.cs.brown.edu/crp/",
+      "desc": {
+        "es": "Frases lado a lado: cómo se escribe en Rust cada patrón de C++.",
+        "en": "Side by side phrases: how each C++ pattern is written in Rust."
+      }
+    },
+    {
+      "id": "jb",
+      "name": "Rust vs C++ comparison (JetBrains)",
+      "url": "https://blog.jetbrains.com/rust/2025/12/16/rust-vs-cpp-comparison-for-2026/",
+      "desc": {
+        "es": "Tabla de diferencias clave entre ambos lenguajes.",
+        "en": "Table of key differences between both languages."
+      }
+    },
+    {
+      "id": "pretz",
+      "name": "Learning Rust in 2024 (pretzelhammer)",
+      "url": "https://github.com/pretzelhammer/rust-blog",
+      "desc": {
+        "es": "Ruta corta y directa. Su blog y su tour de traits de la stdlib son muy buenos.",
+        "en": "A short, direct path. His blog and the tour of std traits are very good."
+      }
+    },
+    {
+      "id": "ed",
+      "name": "Rust Edition Guide",
+      "url": "https://doc.rust-lang.org/edition-guide/",
+      "desc": {
+        "es": "Qué cambia en cada edition, incluida la 2024.",
+        "en": "What changes in each edition, including 2024."
+      }
+    },
+    {
+      "id": "errs",
+      "name": "Rust compiler error index",
+      "url": "https://doc.rust-lang.org/error_codes/",
+      "desc": {
+        "es": "Explicación de cada código de error (E0382, E0502...). También con rustc --explain.",
+        "en": "Explanation of each error code (E0382, E0502...). Also via rustc --explain."
+      }
+    },
+    {
+      "id": "tokio",
+      "name": "Tokio tutorial",
+      "url": "https://tokio.rs/tokio/tutorial",
+      "desc": {
+        "es": "Tutorial oficial de async con Tokio, incluye un mini Redis.",
+        "en": "Official async tutorial with Tokio, including a mini Redis."
+      }
+    },
+    {
+      "id": "asyncbook",
+      "name": "Async Rust: From Futures to Production (Microsoft)",
+      "url": "https://microsoft.github.io/RustTraining/async-book/",
+      "desc": {
+        "es": "Futures, Poll, Pin y runtimes explicados con calma.",
+        "en": "Futures, Poll, Pin and runtimes explained patiently."
+      }
+    },
+    {
+      "id": "blessed",
+      "name": "blessed.rs",
+      "url": "https://blessed.rs/crates",
+      "desc": {
+        "es": "Lista curada de los crates recomendados por categoría.",
+        "en": "Curated list of recommended crates by category."
+      }
+    },
+    {
+      "id": "wgpuL",
+      "name": "Learn Wgpu (sotrh)",
+      "url": "https://sotrh.github.io/learn-wgpu/",
+      "desc": {
+        "es": "Tutorial de wgpu desde la ventana hasta pipelines, también para web.",
+        "en": "wgpu tutorial from the window to pipelines, also for the web."
+      }
+    },
+    {
+      "id": "wgpuD",
+      "name": "wgpu on docs.rs",
+      "url": "https://docs.rs/wgpu",
+      "desc": {
+        "es": "Referencia de la API y notas para ejecutar en el navegador.",
+        "en": "API reference and notes for running in the browser."
+      }
+    },
+    {
+      "id": "rmcp",
+      "name": "rmcp (official Rust MCP SDK)",
+      "url": "https://github.com/modelcontextprotocol/rust-sdk",
+      "desc": {
+        "es": "Repositorio con ejemplos de servidores y clientes MCP en Rust.",
+        "en": "Repository with MCP server and client examples in Rust."
+      }
+    }
+  ],
+  "groups": [
+    {
+      "title": {
+        "es": "Oficiales y práctica",
+        "en": "Official and practice"
+      },
+      "ids": [
+        "book",
+        "rbe",
+        "rustlings",
+        "errs",
+        "ed"
+      ]
+    },
+    {
+      "title": {
+        "es": "Para quien viene de C++",
+        "en": "For C++ developers"
+      },
+      "ids": [
+        "mscpp",
+        "brown",
+        "comp",
+        "jb"
+      ]
+    },
+    {
+      "title": {
+        "es": "Async y ecosistema",
+        "en": "Async and ecosystem"
+      },
+      "ids": [
+        "tokio",
+        "asyncbook",
+        "blessed",
+        "pretz"
+      ]
+    },
+    {
+      "title": {
+        "es": "Tus dominios: gráficos, WASM, MCP",
+        "en": "Your domains: graphics, WASM, MCP"
+      },
+      "ids": [
+        "wgpuL",
+        "wgpuD",
+        "rmcp"
+      ]
+    }
+  ],
+  "weeks": [
+    {
+      "week": 1,
+      "skills": [
+        1,
+        2,
+        3,
+        6
+      ],
+      "title": {
+        "es": "Instalar, tipos y funciones",
+        "en": "Install, types and functions"
+      },
+      "goals": {
+        "es": [
+          "Instalar con rustup y crear un proyecto con cargo new",
+          "Entender let, mut, shadowing y los tipos básicos",
+          "Escribir funciones con expresiones y devolver valores",
+          "Distinguir String de &str"
+        ],
+        "en": [
+          "Install with rustup and create a project with cargo new",
+          "Understand let, mut, shadowing and basic types",
+          "Write functions with expressions and return values",
+          "Tell String and &str apart"
+        ]
+      },
+      "resources": [
+        "book",
+        "rustlings"
+      ],
+      "project": {
+        "es": "Conversor de temperatura por línea de comandos (lee argumentos con std::env::args).",
+        "en": "Command-line temperature converter (read arguments with std::env::args)."
+      }
+    },
+    {
+      "week": 2,
+      "skills": [
+        4,
+        5,
+        7
+      ],
+      "title": {
+        "es": "Structs, enums y ownership",
+        "en": "Structs, enums and ownership"
+      },
+      "goals": {
+        "es": [
+          "Modelar datos con struct y enum",
+          "Dominar match, if let y let else",
+          "Entender move, Copy y Clone",
+          "Organizar código en módulos"
+        ],
+        "en": [
+          "Model data with struct and enum",
+          "Master match, if let and let else",
+          "Understand move, Copy and Clone",
+          "Organize code into modules"
+        ]
+      },
+      "resources": [
+        "book",
+        "rustlings",
+        "mscpp"
+      ],
+      "project": {
+        "es": "Lista de tareas en memoria con un enum de comandos (Add, Done, List).",
+        "en": "In-memory to-do list with a command enum (Add, Done, List)."
+      }
+    },
+    {
+      "week": 3,
+      "skills": [
+        8,
+        9,
+        10
+      ],
+      "title": {
+        "es": "Borrowing, lifetimes y smart pointers",
+        "en": "Borrowing, lifetimes and smart pointers"
+      },
+      "goals": {
+        "es": [
+          "Entender &T y &mut T y la regla de aliasing",
+          "Leer los errores E0382, E0499, E0502 y E0106 sin miedo",
+          "Anotar lifetimes simples",
+          "Usar Box, Rc, Arc y RefCell cuando hagan falta"
+        ],
+        "en": [
+          "Understand &T and &mut T and the aliasing rule",
+          "Read errors E0382, E0499, E0502 and E0106 without fear",
+          "Annotate simple lifetimes",
+          "Use Box, Rc, Arc and RefCell when needed"
+        ]
+      },
+      "resources": [
+        "book",
+        "errs",
+        "pretz"
+      ],
+      "project": {
+        "es": "Contador de frecuencia de palabras de un archivo, con HashMap y referencias &str.",
+        "en": "Word-frequency counter for a file, with HashMap and &str references."
+      }
+    },
+    {
+      "week": 4,
+      "skills": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "title": {
+        "es": "Generics, traits, iteradores y errores",
+        "en": "Generics, traits, iterators and errors"
+      },
+      "goals": {
+        "es": [
+          "Escribir funciones genéricas con trait bounds",
+          "Implementar traits y usar impl Trait y dyn Trait",
+          "Encadenar iteradores en lugar de bucles con índice",
+          "Propagar errores con Result y ?"
+        ],
+        "en": [
+          "Write generic functions with trait bounds",
+          "Implement traits and use impl Trait and dyn Trait",
+          "Chain iterators instead of index loops",
+          "Propagate errors with Result and ?"
+        ]
+      },
+      "resources": [
+        "book",
+        "rbe",
+        "brown"
+      ],
+      "project": {
+        "es": "Mini grep (capítulo 12 del libro) con un enum de error propio usando thiserror.",
+        "en": "Mini grep (book chapter 12) with a custom error enum using thiserror."
+      }
+    },
+    {
+      "week": 5,
+      "skills": [
+        15,
+        16,
+        17,
+        19
+      ],
+      "title": {
+        "es": "Tests, hilos y async",
+        "en": "Tests, threads and async"
+      },
+      "goals": {
+        "es": [
+          "Escribir unit tests, integration tests y doc-tests",
+          "Compartir estado con Arc<Mutex<T>> y canales",
+          "Entender Future, .await y tokio::spawn",
+          "Pasar cargo fmt, clippy y test en CI"
+        ],
+        "en": [
+          "Write unit tests, integration tests and doc-tests",
+          "Share state with Arc<Mutex<T>> and channels",
+          "Understand Future, .await and tokio::spawn",
+          "Pass cargo fmt, clippy and test in CI"
+        ]
+      },
+      "resources": [
+        "book",
+        "tokio",
+        "asyncbook"
+      ],
+      "project": {
+        "es": "Descargador concurrente de URLs con tokio, reqwest y serde, con tests y CI.",
+        "en": "Concurrent URL fetcher with tokio, reqwest and serde, with tests and CI."
+      }
+    },
+    {
+      "week": 6,
+      "skills": [
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "title": {
+        "es": "Elige tu dominio",
+        "en": "Pick your domain"
+      },
+      "goals": {
+        "es": [
+          "Opción A: módulo WASM con wasm-bindgen consumido desde React o Three.js",
+          "Opción B: un triángulo con wgpu y luego Learn Wgpu",
+          "Opción C: un servidor MCP con rmcp",
+          "Opción D: una API con axum, serde y sqlx"
+        ],
+        "en": [
+          "Option A: a WASM module with wasm-bindgen consumed from React or Three.js",
+          "Option B: a triangle with wgpu, then Learn Wgpu",
+          "Option C: an MCP server with rmcp",
+          "Option D: an API with axum, serde and sqlx"
+        ]
+      },
+      "resources": [
+        "wgpuL",
+        "wgpuD",
+        "rmcp",
+        "blessed"
+      ],
+      "project": {
+        "es": "Un proyecto pequeño y publicable en GitHub. Reemplaza una pieza de C++ o JS de uno de tus proyectos por Rust.",
+        "en": "A small project you can publish on GitHub. Replace one C++ or JS piece of one of your projects with Rust."
+      }
+    }
+  ]
+}

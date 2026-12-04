@@ -69,6 +69,189 @@ impl Glossary {
 }
 
 /// Entries matching an optional category and a search text (in the term or
+/// A list of strings in both supported languages (study points, goals...).
+#[derive(Debug, Clone, Deserialize)]
+pub struct LocalizedList {
+    pub es: Vec<String>,
+    pub en: Vec<String>,
+}
+
+/// Parses any bundled JSON file into `T`. Generic: one function, many types
+/// (like a C++ template, but checked against the `DeserializeOwned` bound).
+fn parse<T: serde::de::DeserializeOwned>(text: &str) -> Result<T, serde_json::Error> {
+    serde_json::from_str(text)
+}
+
+// ---------- skills.json ----------
+
+/// One of the four branches of the mind map.
+#[derive(Debug, Clone, Deserialize)]
+pub struct SkillCategory {
+    pub id: String,
+    pub color: String,
+    pub name: Localized,
+    /// Label broken into lines for the SVG map.
+    pub lines: LocalizedList,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Skill {
+    pub n: u32,
+    pub cat: String,
+    pub name: Localized,
+    pub summary: Localized,
+    pub study: LocalizedList,
+    /// Glossary terms linked from this skill (same text in both languages).
+    pub terms: Vec<String>,
+    /// "Para ti" note. Three skills in the original do not have one.
+    #[serde(default)]
+    pub david: Option<Localized>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Skills {
+    pub categories: Vec<SkillCategory>,
+    pub skills: Vec<Skill>,
+}
+
+impl Skills {
+    pub fn bundled() -> Result<Self, serde_json::Error> {
+        parse(include_str!("../data/skills.json"))
+    }
+}
+
+// ---------- syntax.json ----------
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct SyntaxGroup {
+    pub id: String,
+    pub color: String,
+    pub name: Localized,
+}
+
+/// Whether a snippet is checked as a whole file or wrapped in `main`.
+/// `Option<CheckMode>` in the snippet replaces the `null` of the JSON.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum CheckMode {
+    File,
+    Main,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Snippet {
+    pub id: String,
+    pub group: String,
+    pub title: Localized,
+    /// Highlighting language: rust, sh, toml or ts.
+    pub lang: String,
+    pub code: String,
+    pub note: Localized,
+    /// C++ equivalent; empty when there is none.
+    pub cpp: String,
+    pub check: Option<CheckMode>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Syntax {
+    pub groups: Vec<SyntaxGroup>,
+    pub snippets: Vec<Snippet>,
+}
+
+impl Syntax {
+    pub fn bundled() -> Result<Self, serde_json::Error> {
+        parse(include_str!("../data/syntax.json"))
+    }
+}
+
+// ---------- bridge.json ----------
+
+/// One row of the C++ to Rust table.
+#[derive(Debug, Clone, Deserialize)]
+pub struct BridgeRow {
+    pub cpp: String,
+    pub rust: String,
+    pub es: String,
+    pub en: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Bridge {
+    pub rows: Vec<BridgeRow>,
+}
+
+impl Bridge {
+    pub fn bundled() -> Result<Self, serde_json::Error> {
+        parse(include_str!("../data/bridge.json"))
+    }
+}
+
+// ---------- route.json ----------
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Resource {
+    pub id: String,
+    pub name: String,
+    pub url: String,
+    pub desc: Localized,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ResourceGroup {
+    pub title: Localized,
+    /// Ids into `Route::resources`.
+    pub ids: Vec<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Week {
+    pub week: u32,
+    /// Skill numbers (`Skill::n`).
+    pub skills: Vec<u32>,
+    pub title: Localized,
+    pub goals: LocalizedList,
+    /// Ids into `Route::resources`.
+    pub resources: Vec<String>,
+    pub project: Localized,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Route {
+    pub resources: Vec<Resource>,
+    pub groups: Vec<ResourceGroup>,
+    pub weeks: Vec<Week>,
+}
+
+impl Route {
+    pub fn bundled() -> Result<Self, serde_json::Error> {
+        parse(include_str!("../data/route.json"))
+    }
+}
+
+// ---------- ui.json ----------
+
+/// Interface strings: the same keys in each language.
+#[derive(Debug, Clone, Deserialize)]
+pub struct UiTexts {
+    pub es: std::collections::HashMap<String, String>,
+    pub en: std::collections::HashMap<String, String>,
+}
+
+impl UiTexts {
+    pub fn bundled() -> Result<Self, serde_json::Error> {
+        parse(include_str!("../data/ui.json"))
+    }
+
+    /// The text for `key`, or `None` if the key does not exist.
+    pub fn get(&self, lang: Lang, key: &str) -> Option<&str> {
+        let map = match lang {
+            Lang::Es => &self.es,
+            Lang::En => &self.en,
+        };
+        map.get(key).map(String::as_str)
+    }
+}
+
 /// in the definition of the chosen language), sorted by term, case-insensitive.
 pub fn filter_entries<'a>(
     entries: &'a [GlossEntry],
@@ -146,6 +329,90 @@ mod tests {
     }
 
     #[test]
+    #[test]
+    fn skills_are_consistent() {
+        let g = glossary();
+        let s = Skills::bundled().expect("skills.json must parse");
+        assert_eq!(s.categories.len(), 4);
+        assert_eq!(s.skills.len(), 24);
+        let cats: HashSet<&str> = s.categories.iter().map(|c| c.id.as_str()).collect();
+        let terms: HashSet<&str> = g.entries.iter().map(|e| e.term.as_str()).collect();
+        let mut numbers = HashSet::new();
+        for sk in &s.skills {
+            assert!(numbers.insert(sk.n), "duplicate skill number {}", sk.n);
+            assert!(cats.contains(sk.cat.as_str()), "skill {}: bad cat", sk.n);
+            assert_eq!(sk.study.es.len(), sk.study.en.len(), "skill {}", sk.n);
+            for t in &sk.terms {
+                assert!(
+                    terms.contains(t.as_str()),
+                    "skill {}: unknown term {t}",
+                    sk.n
+                );
+            }
+        }
+        assert_eq!(s.skills.iter().filter(|k| k.david.is_none()).count(), 3);
+    }
+
+    #[test]
+    fn syntax_is_consistent() {
+        let s = Syntax::bundled().expect("syntax.json must parse");
+        assert_eq!(s.groups.len(), 9);
+        assert_eq!(s.snippets.len(), 32);
+        let groups: HashSet<&str> = s.groups.iter().map(|g| g.id.as_str()).collect();
+        let mut ids = HashSet::new();
+        for sn in &s.snippets {
+            assert!(ids.insert(sn.id.as_str()), "duplicate snippet {}", sn.id);
+            assert!(groups.contains(sn.group.as_str()), "{}: bad group", sn.id);
+            assert!(!sn.code.trim().is_empty(), "{}: empty code", sn.id);
+        }
+    }
+
+    #[test]
+    fn bridge_has_no_empty_cells() {
+        let b = Bridge::bundled().expect("bridge.json must parse");
+        assert_eq!(b.rows.len(), 38);
+        for r in &b.rows {
+            assert!(
+                ![&r.cpp, &r.rust, &r.es, &r.en]
+                    .iter()
+                    .any(|c| c.trim().is_empty())
+            );
+        }
+    }
+
+    #[test]
+    fn route_points_to_existing_skills_and_resources() {
+        let s = Skills::bundled().expect("skills.json must parse");
+        let r = Route::bundled().expect("route.json must parse");
+        assert_eq!(r.resources.len(), 16);
+        assert_eq!(r.weeks.len(), 6);
+        let res: HashSet<&str> = r.resources.iter().map(|x| x.id.as_str()).collect();
+        let nums: HashSet<u32> = s.skills.iter().map(|k| k.n).collect();
+        for id in r.groups.iter().flat_map(|g| &g.ids) {
+            assert!(res.contains(id.as_str()), "group: unknown resource {id}");
+        }
+        for w in &r.weeks {
+            assert_eq!(w.goals.es.len(), w.goals.en.len(), "week {}", w.week);
+            for id in &w.resources {
+                assert!(res.contains(id.as_str()), "week {}: unknown {id}", w.week);
+            }
+            for n in &w.skills {
+                assert!(nums.contains(n), "week {}: unknown skill {n}", w.week);
+            }
+        }
+    }
+
+    #[test]
+    fn ui_languages_have_the_same_keys() {
+        let u = UiTexts::bundled().expect("ui.json must parse");
+        assert_eq!(u.es.len(), 94);
+        let es: HashSet<&String> = u.es.keys().collect();
+        let en: HashSet<&String> = u.en.keys().collect();
+        assert_eq!(es, en);
+        assert_eq!(u.get(Lang::Es, "tabGl"), Some("Glosario"));
+        assert_eq!(u.get(Lang::Es, "no-such-key"), None);
+    }
+
     fn filter_by_category_only() {
         let g = glossary();
         let own = filter_entries(&g.entries, Some("own"), "", Lang::Es);

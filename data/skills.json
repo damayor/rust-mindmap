@@ -1,0 +1,1013 @@
+{
+  "categories": [
+    {
+      "id": "lang",
+      "color": "#4f9cf9",
+      "name": {
+        "es": "Lenguaje base",
+        "en": "Core language"
+      },
+      "lines": {
+        "es": [
+          "Lenguaje",
+          "base"
+        ],
+        "en": [
+          "Core",
+          "language"
+        ]
+      }
+    },
+    {
+      "id": "own",
+      "color": "#f59e42",
+      "name": {
+        "es": "Ownership y sistema de tipos",
+        "en": "Ownership and type system"
+      },
+      "lines": {
+        "es": [
+          "Ownership",
+          "y tipos"
+        ],
+        "en": [
+          "Ownership",
+          "and types"
+        ]
+      }
+    },
+    {
+      "id": "rob",
+      "color": "#52c48a",
+      "name": {
+        "es": "Robustez y concurrencia",
+        "en": "Robustness and concurrency"
+      },
+      "lines": {
+        "es": [
+          "Robustez",
+          "y concurrencia"
+        ],
+        "en": [
+          "Robustness &",
+          "concurrency"
+        ]
+      }
+    },
+    {
+      "id": "eco",
+      "color": "#c078f0",
+      "name": {
+        "es": "Ecosistema y dominios",
+        "en": "Ecosystem and domains"
+      },
+      "lines": {
+        "es": [
+          "Ecosistema",
+          "y dominios"
+        ],
+        "en": [
+          "Ecosystem",
+          "and domains"
+        ]
+      }
+    }
+  ],
+  "skills": [
+    {
+      "n": 1,
+      "cat": "lang",
+      "name": {
+        "es": "Instalación y Cargo",
+        "en": "Setup and Cargo"
+      },
+      "summary": {
+        "es": "rustup instala el compilador y cambia entre canales; Cargo crea proyectos, compila, corre tests y gestiona dependencias. Es tu comando principal, el equivalente a npm y CMake juntos.",
+        "en": "rustup installs the compiler and switches channels; Cargo creates projects, builds, runs tests and manages dependencies. It is your main command, like npm and CMake combined."
+      },
+      "study": {
+        "es": [
+          "rustup, rustc y cargo: qué hace cada uno",
+          "cargo new / build / run / check / test",
+          "Cargo.toml y Cargo.lock",
+          "Debug vs release (--release)"
+        ],
+        "en": [
+          "rustup, rustc and cargo: what each one does",
+          "cargo new / build / run / check / test",
+          "Cargo.toml and Cargo.lock",
+          "Debug vs release (--release)"
+        ]
+      },
+      "terms": [
+        "rustup",
+        "Cargo",
+        "Cargo.toml",
+        "crate",
+        "Edition"
+      ],
+      "david": {
+        "es": "Si vienes de C++, Cargo te ahorra CMake, vcpkg y los scripts de build. Usa cargo check todo el día: es mucho más rápido que compilar.",
+        "en": "Coming from C++, Cargo replaces CMake, vcpkg and build scripts. Use cargo check all day: it is much faster than a full build."
+      }
+    },
+    {
+      "n": 2,
+      "cat": "lang",
+      "name": {
+        "es": "Variables, tipos y control de flujo",
+        "en": "Variables, types and control flow"
+      },
+      "summary": {
+        "es": "Todo es inmutable por defecto (let) y se vuelve mutable con mut. Los tipos son estáticos con inferencia fuerte. if, match, loop, while y for son expresiones que devuelven valor.",
+        "en": "Everything is immutable by default (let) and becomes mutable with mut. Types are static with strong inference. if, match, loop, while and for are expressions that return a value."
+      },
+      "study": {
+        "es": [
+          "let, mut, const y shadowing",
+          "Enteros (i32, u64, usize), floats, bool, char",
+          "Tuplas y arrays",
+          "if, loop, while, for y break con valor"
+        ],
+        "en": [
+          "let, mut, const and shadowing",
+          "Integers (i32, u64, usize), floats, bool, char",
+          "Tuples and arrays",
+          "if, loop, while, for and break with a value"
+        ]
+      },
+      "terms": [
+        "let",
+        "mut",
+        "Shadowing",
+        "const",
+        "Expression",
+        "Tuple",
+        "Array",
+        "Type inference",
+        "usize"
+      ],
+      "david": {
+        "es": "Es como tener const auto por defecto en C++. Con mut optas por la mutabilidad, al revés de lo que haces en JS o C++.",
+        "en": "It is like having const auto by default in C++. You opt in to mutability with mut, the opposite of what you do in JS or C++."
+      }
+    },
+    {
+      "n": 3,
+      "cat": "lang",
+      "name": {
+        "es": "Funciones y expresiones",
+        "en": "Functions and expressions"
+      },
+      "summary": {
+        "es": "Las funciones declaran tipos en parámetros y retorno. La última expresión sin punto y coma es el valor devuelto. Los métodos viven en bloques impl.",
+        "en": "Functions declare types on parameters and return. The last expression without a semicolon is the returned value. Methods live in impl blocks."
+      },
+      "study": {
+        "es": [
+          "fn, parámetros y tipo de retorno",
+          "Expresión vs sentencia (el punto y coma importa)",
+          "Métodos y funciones asociadas (impl)",
+          "Funciones const y diverging (-> !)"
+        ],
+        "en": [
+          "fn, parameters and return type",
+          "Expression vs statement (the semicolon matters)",
+          "Methods and associated functions (impl)",
+          "const functions and diverging (-> !)"
+        ]
+      },
+      "terms": [
+        "fn",
+        "Expression",
+        "impl",
+        "Associated function",
+        "Unit type ()",
+        "Never type (!)"
+      ]
+    },
+    {
+      "n": 4,
+      "cat": "lang",
+      "name": {
+        "es": "Structs, enums y pattern matching",
+        "en": "Structs, enums and pattern matching"
+      },
+      "summary": {
+        "es": "Los structs agrupan datos y los enums modelan alternativas con datos propios (sum types). match obliga a cubrir todos los casos, por eso se pierden pocos bugs.",
+        "en": "Structs group data and enums model alternatives that carry their own data (sum types). match forces you to cover every case, so fewer bugs slip through."
+      },
+      "study": {
+        "es": [
+          "struct normal, tupla y unit struct",
+          "enum con variantes que cargan datos",
+          "match, if let, while let y let else",
+          "Guards, bindings y patrones anidados"
+        ],
+        "en": [
+          "Regular, tuple and unit structs",
+          "enum with data-carrying variants",
+          "match, if let, while let and let else",
+          "Guards, bindings and nested patterns"
+        ]
+      },
+      "terms": [
+        "struct",
+        "enum",
+        "match",
+        "Pattern matching",
+        "if let",
+        "let else",
+        "Exhaustiveness",
+        "Option",
+        "Derive"
+      ],
+      "david": {
+        "es": "Los enums de Rust reemplazan std::variant, std::optional y buena parte de la herencia. Es lo que más vas a disfrutar viniendo de C++.",
+        "en": "Rust enums replace std::variant, std::optional and a good part of inheritance. It is what you will enjoy most coming from C++."
+      }
+    },
+    {
+      "n": 5,
+      "cat": "lang",
+      "name": {
+        "es": "Módulos, crates y paquetes",
+        "en": "Modules, crates and packages"
+      },
+      "summary": {
+        "es": "Un package contiene crates (binario o librería) y los crates se organizan en módulos. La visibilidad es privada por defecto y se abre con pub. No hay headers.",
+        "en": "A package holds crates (binary or library) and crates are organized into modules. Visibility is private by default and opened with pub. There are no headers."
+      },
+      "study": {
+        "es": [
+          "mod, use, pub y pub(crate)",
+          "Árbol de módulos y rutas (crate::, super::, self::)",
+          "lib.rs vs main.rs",
+          "Workspaces para varios crates"
+        ],
+        "en": [
+          "mod, use, pub and pub(crate)",
+          "Module tree and paths (crate::, super::, self::)",
+          "lib.rs vs main.rs",
+          "Workspaces for multiple crates"
+        ]
+      },
+      "terms": [
+        "Module",
+        "crate",
+        "Package",
+        "pub",
+        "use",
+        "Workspace",
+        "Prelude"
+      ]
+    },
+    {
+      "n": 6,
+      "cat": "lang",
+      "name": {
+        "es": "Strings y colecciones",
+        "en": "Strings and collections"
+      },
+      "summary": {
+        "es": "String es dueño de su buffer en el heap y &str es una vista prestada. Vec, HashMap y HashSet cubren casi todo lo cotidiano. Elegir bien entre String y &str evita copias y errores.",
+        "en": "String owns its heap buffer and &str is a borrowed view. Vec, HashMap and HashSet cover most everyday needs. Choosing between String and &str avoids copies and errors."
+      },
+      "study": {
+        "es": [
+          "String vs &str y UTF-8",
+          "Vec<T>, arrays y slices",
+          "HashMap, HashSet, BTreeMap, VecDeque",
+          "Entry API de HashMap"
+        ],
+        "en": [
+          "String vs &str and UTF-8",
+          "Vec<T>, arrays and slices",
+          "HashMap, HashSet, BTreeMap, VecDeque",
+          "HashMap Entry API"
+        ]
+      },
+      "terms": [
+        "String",
+        "&str",
+        "Slice",
+        "Vec",
+        "HashMap",
+        "HashSet",
+        "Entry API",
+        "UTF-8"
+      ],
+      "david": {
+        "es": "String es como std::string y &str como std::string_view, pero el compilador comprueba que la vista no sobreviva al dueño.",
+        "en": "String is like std::string and &str like std::string_view, but the compiler checks the view cannot outlive the owner."
+      }
+    },
+    {
+      "n": 7,
+      "cat": "own",
+      "name": {
+        "es": "Ownership y moves",
+        "en": "Ownership and moves"
+      },
+      "summary": {
+        "es": "Cada valor tiene un único dueño y se libera al salir del scope. Asignar o pasar un valor lo mueve y el original queda inválido. Es la idea central de Rust: entiéndela bien y el resto cae solo.",
+        "en": "Every value has exactly one owner and is freed when it goes out of scope. Assigning or passing a value moves it and the original becomes invalid. It is the core idea of Rust: get this right and the rest follows."
+      },
+      "study": {
+        "es": [
+          "Las 3 reglas de ownership",
+          "Move vs Copy vs Clone",
+          "Drop y orden de liberación",
+          "Stack vs heap"
+        ],
+        "en": [
+          "The 3 ownership rules",
+          "Move vs Copy vs Clone",
+          "Drop and drop order",
+          "Stack vs heap"
+        ]
+      },
+      "terms": [
+        "Ownership",
+        "Move",
+        "Copy",
+        "Clone",
+        "Drop",
+        "Stack",
+        "Heap",
+        "Scope"
+      ],
+      "david": {
+        "es": "En C++ el move es opt-in con std::move y el original queda \"válido pero sin especificar\". En Rust es el comportamiento por defecto y usar el original es un error de compilación.",
+        "en": "In C++ moving is opt-in with std::move and the source stays \"valid but unspecified\". In Rust it is the default and using the source is a compile error."
+      }
+    },
+    {
+      "n": 8,
+      "cat": "own",
+      "name": {
+        "es": "Borrowing y referencias",
+        "en": "Borrowing and references"
+      },
+      "summary": {
+        "es": "Prestas un valor con &T (lectura, muchas a la vez) o &mut T (escritura, una sola). Mezclar ambos a la vez no compila. Así se eliminan data races y punteros colgantes sin garbage collector.",
+        "en": "You lend a value with &T (read, many at once) or &mut T (write, only one). Mixing both at once does not compile. That is how data races and dangling pointers are eliminated without a garbage collector."
+      },
+      "study": {
+        "es": [
+          "&T vs &mut T y la regla de aliasing XOR mutabilidad",
+          "NLL (non-lexical lifetimes)",
+          "Reborrowing y deref automático",
+          "Errores típicos: E0382, E0499, E0502, E0505"
+        ],
+        "en": [
+          "&T vs &mut T and the aliasing XOR mutability rule",
+          "NLL (non-lexical lifetimes)",
+          "Reborrowing and auto-deref",
+          "Typical errors: E0382, E0499, E0502, E0505"
+        ]
+      },
+      "terms": [
+        "Borrow",
+        "Reference",
+        "Mutable reference",
+        "Borrow checker",
+        "NLL",
+        "Dangling reference",
+        "Aliasing XOR mutability",
+        "Auto-deref"
+      ],
+      "david": {
+        "es": "Una referencia es como un puntero de C++ que el compilador garantiza válido. Cuando el borrow checker se queja, lee el mensaje completo: casi siempre sugiere el arreglo.",
+        "en": "A reference is like a C++ pointer the compiler guarantees valid. When the borrow checker complains, read the whole message: it almost always suggests the fix."
+      }
+    },
+    {
+      "n": 9,
+      "cat": "own",
+      "name": {
+        "es": "Lifetimes",
+        "en": "Lifetimes"
+      },
+      "summary": {
+        "es": "Un lifetime es el tramo de código donde una referencia es válida. Casi siempre se infiere (lifetime elision) y solo anotas con 'a cuando el compilador no puede decidir de qué parámetro viene la referencia devuelta.",
+        "en": "A lifetime is the stretch of code where a reference is valid. Usually it is inferred (lifetime elision) and you only annotate with 'a when the compiler cannot decide which parameter a returned reference comes from."
+      },
+      "study": {
+        "es": [
+          "Anotaciones 'a en funciones y structs",
+          "Reglas de elision",
+          "'static",
+          "Error E0106 y E0597"
+        ],
+        "en": [
+          "'a annotations on functions and structs",
+          "Elision rules",
+          "'static",
+          "Errors E0106 and E0597"
+        ]
+      },
+      "terms": [
+        "Lifetime",
+        "Lifetime elision",
+        "'static",
+        "Lifetime bound",
+        "E0106"
+      ],
+      "david": {
+        "es": "No cambian el código generado: son solo una prueba para el compilador. Si te trabas, devuelve un valor dueño (String) en vez de una referencia.",
+        "en": "They do not change generated code: they are only a proof for the compiler. If you get stuck, return an owned value (String) instead of a reference."
+      }
+    },
+    {
+      "n": 10,
+      "cat": "own",
+      "name": {
+        "es": "Smart pointers y mutabilidad interior",
+        "en": "Smart pointers and interior mutability"
+      },
+      "summary": {
+        "es": "Box, Rc y Arc dan ownership en el heap, compartido o entre hilos. RefCell y Mutex mueven las reglas de borrowing de compilación a ejecución cuando el compilador no puede probarlas.",
+        "en": "Box, Rc and Arc give heap ownership, shared or across threads. RefCell and Mutex move borrowing rules from compile time to runtime when the compiler cannot prove them."
+      },
+      "study": {
+        "es": [
+          "Box<T>, Rc<T>, Arc<T>",
+          "Cell, RefCell y Mutex",
+          "Weak para ciclos",
+          "Deref y Drop"
+        ],
+        "en": [
+          "Box<T>, Rc<T>, Arc<T>",
+          "Cell, RefCell and Mutex",
+          "Weak for cycles",
+          "Deref and Drop"
+        ]
+      },
+      "terms": [
+        "Box",
+        "Rc",
+        "Arc",
+        "RefCell",
+        "Cell",
+        "Interior mutability",
+        "Weak",
+        "Deref"
+      ],
+      "david": {
+        "es": "Box = unique_ptr, Rc = shared_ptr de un solo hilo y Arc = shared_ptr atómico. Rc/Arc son contadores, no un GC: los ciclos filtran memoria.",
+        "en": "Box = unique_ptr, Rc = single-thread shared_ptr and Arc = atomic shared_ptr. Rc/Arc are reference counters, not a GC: cycles leak memory."
+      }
+    },
+    {
+      "n": 11,
+      "cat": "own",
+      "name": {
+        "es": "Generics",
+        "en": "Generics"
+      },
+      "summary": {
+        "es": "Escribes una función o tipo una vez para muchos tipos con <T>. Se monomorfizan en compilación, así que no hay costo en ejecución. Los trait bounds limitan qué puede ser T.",
+        "en": "You write a function or type once for many types with <T>. They are monomorphized at compile time, so there is no runtime cost. Trait bounds limit what T can be."
+      },
+      "study": {
+        "es": [
+          "Funciones, structs y enums genéricos",
+          "Trait bounds y cláusulas where",
+          "Const generics",
+          "Monomorfización"
+        ],
+        "en": [
+          "Generic functions, structs and enums",
+          "Trait bounds and where clauses",
+          "Const generics",
+          "Monomorphization"
+        ]
+      },
+      "terms": [
+        "Generics",
+        "Trait bound",
+        "where clause",
+        "Monomorphization",
+        "Const generics",
+        "Turbofish"
+      ],
+      "david": {
+        "es": "Son como templates de C++, pero con los bounds declarados en la firma. Los errores salen claros en vez de 300 líneas de template.",
+        "en": "They are like C++ templates, but with bounds declared in the signature. Errors are clear instead of 300 lines of template noise."
+      }
+    },
+    {
+      "n": 12,
+      "cat": "own",
+      "name": {
+        "es": "Traits",
+        "en": "Traits"
+      },
+      "summary": {
+        "es": "Un trait define comportamiento compartido. Reemplaza a la herencia: composición más traits. Se usa de forma estática (generics, impl Trait) o dinámica (dyn Trait).",
+        "en": "A trait defines shared behavior. It replaces inheritance: composition plus traits. It is used statically (generics, impl Trait) or dynamically (dyn Trait)."
+      },
+      "study": {
+        "es": [
+          "Definir e implementar traits",
+          "Traits estándar: Debug, Clone, PartialEq, Default, From/Into, Display",
+          "impl Trait vs dyn Trait",
+          "Orphan rule, supertraits y tipos asociados"
+        ],
+        "en": [
+          "Defining and implementing traits",
+          "Standard traits: Debug, Clone, PartialEq, Default, From/Into, Display",
+          "impl Trait vs dyn Trait",
+          "Orphan rule, supertraits and associated types"
+        ]
+      },
+      "terms": [
+        "Trait",
+        "impl Trait",
+        "dyn Trait",
+        "Trait object",
+        "Orphan rule",
+        "Associated type",
+        "Supertrait",
+        "From / Into",
+        "Display / Debug",
+        "Default",
+        "Blanket impl",
+        "Object safety"
+      ],
+      "david": {
+        "es": "dyn Trait equivale a una clase base con funciones virtuales (vtable). Es lo único que reemplaza al polimorfismo dinámico de C++; para lo demás, usa generics.",
+        "en": "dyn Trait is the equivalent of a base class with virtual functions (vtable). It is the only thing that replaces C++ dynamic polymorphism; for everything else use generics."
+      }
+    },
+    {
+      "n": 13,
+      "cat": "own",
+      "name": {
+        "es": "Closures e iteradores",
+        "en": "Closures and iterators"
+      },
+      "summary": {
+        "es": "Los closures capturan su entorno por referencia, referencia mutable o move. Los iteradores son lazy y se encadenan (map, filter, collect) con rendimiento de bucle manual.",
+        "en": "Closures capture their environment by reference, mutable reference or move. Iterators are lazy and chain (map, filter, collect) with hand-written-loop performance."
+      },
+      "study": {
+        "es": [
+          "Fn, FnMut y FnOnce",
+          "move closures",
+          "Iterator, IntoIterator y los 3 tipos de iter()",
+          "map, filter, fold, zip, collect, sum"
+        ],
+        "en": [
+          "Fn, FnMut and FnOnce",
+          "move closures",
+          "Iterator, IntoIterator and the 3 kinds of iter()",
+          "map, filter, fold, zip, collect, sum"
+        ]
+      },
+      "terms": [
+        "Closure",
+        "Fn / FnMut / FnOnce",
+        "Iterator",
+        "Iterator adapter",
+        "collect",
+        "Lazy evaluation",
+        "IntoIterator",
+        "Zero-cost abstraction"
+      ],
+      "david": {
+        "es": "Es el equivalente a std::ranges y las lambdas de C++, pero con ownership explícito en la captura. Reemplaza tus for de índices por iteradores.",
+        "en": "It is the equivalent of std::ranges and C++ lambdas, but with explicit ownership in the capture. Replace your index for loops with iterators."
+      }
+    },
+    {
+      "n": 14,
+      "cat": "rob",
+      "name": {
+        "es": "Manejo de errores",
+        "en": "Error handling"
+      },
+      "summary": {
+        "es": "No hay excepciones ni null. Option<T> modela la ausencia y Result<T,E> modela el fallo. El operador ? propaga errores y panic! se reserva para bugs irrecuperables.",
+        "en": "There are no exceptions or null. Option<T> models absence and Result<T,E> models failure. The ? operator propagates errors and panic! is reserved for unrecoverable bugs."
+      },
+      "study": {
+        "es": [
+          "Option y Result, y sus combinadores (map, and_then, ok_or)",
+          "El operador ?",
+          "unwrap vs expect vs ?",
+          "Errores propios con thiserror y anyhow"
+        ],
+        "en": [
+          "Option and Result and their combinators (map, and_then, ok_or)",
+          "The ? operator",
+          "unwrap vs expect vs ?",
+          "Custom errors with thiserror and anyhow"
+        ]
+      },
+      "terms": [
+        "Result",
+        "Option",
+        "? operator",
+        "panic!",
+        "unwrap / expect",
+        "thiserror",
+        "anyhow",
+        "Error propagation",
+        "Box<dyn Error>"
+      ],
+      "david": {
+        "es": "Piénsalo como std::expected y std::optional, pero obligatorios y con azúcar sintáctico. thiserror para librerías, anyhow para aplicaciones.",
+        "en": "Think std::expected and std::optional, but mandatory and with syntactic sugar. thiserror for libraries, anyhow for applications."
+      }
+    },
+    {
+      "n": 15,
+      "cat": "rob",
+      "name": {
+        "es": "Testing y documentación",
+        "en": "Testing and documentation"
+      },
+      "summary": {
+        "es": "Los tests viven junto al código con #[test] o en la carpeta tests/. Los comentarios /// con ejemplos se ejecutan como doc-tests, así la documentación nunca queda desactualizada.",
+        "en": "Tests live next to the code with #[test] or in the tests/ folder. /// comments with examples run as doc-tests, so documentation never goes stale."
+      },
+      "study": {
+        "es": [
+          "#[test], assert!, assert_eq!",
+          "Tests de integración (tests/)",
+          "Doc-tests y cargo doc",
+          "Benchmarks con criterion"
+        ],
+        "en": [
+          "#[test], assert!, assert_eq!",
+          "Integration tests (tests/)",
+          "Doc-tests and cargo doc",
+          "Benchmarks with criterion"
+        ]
+      },
+      "terms": [
+        "Unit test",
+        "Integration test",
+        "Doc-test",
+        "assert!",
+        "cfg(test)",
+        "criterion"
+      ]
+    },
+    {
+      "n": 16,
+      "cat": "rob",
+      "name": {
+        "es": "Concurrencia con hilos",
+        "en": "Threads and concurrency"
+      },
+      "summary": {
+        "es": "Rust prueba en compilación que no hay data races. Send y Sync son los traits que lo permiten. Para compartir estado usas Arc<Mutex<T>>, o canales para pasar mensajes entre hilos.",
+        "en": "Rust proves at compile time that there are no data races. Send and Sync are the traits that make it possible. To share state you use Arc<Mutex<T>>, or channels to pass messages between threads."
+      },
+      "study": {
+        "es": [
+          "std::thread::spawn y join",
+          "Send y Sync",
+          "Mutex, RwLock y Atomics",
+          "Canales mpsc y rayon para paralelismo de datos"
+        ],
+        "en": [
+          "std::thread::spawn and join",
+          "Send and Sync",
+          "Mutex, RwLock and atomics",
+          "mpsc channels and rayon for data parallelism"
+        ]
+      },
+      "terms": [
+        "Thread",
+        "Send",
+        "Sync",
+        "Mutex",
+        "RwLock",
+        "Atomic",
+        "Channel (mpsc)",
+        "Data race",
+        "rayon",
+        "Fearless concurrency"
+      ],
+      "david": {
+        "es": "En C++ el compilador no te avisa de un data race. En Rust el código que lo causaría simplemente no compila.",
+        "en": "In C++ the compiler does not warn you about a data race. In Rust the code that would cause it simply does not compile."
+      }
+    },
+    {
+      "n": 17,
+      "cat": "rob",
+      "name": {
+        "es": "Async/await y Tokio",
+        "en": "Async/await and Tokio"
+      },
+      "summary": {
+        "es": "async fn devuelve un Future, que es perezoso y solo avanza cuando lo esperas con .await. Rust no trae runtime: eliges uno, casi siempre Tokio. Es el modelo de casi todo backend de red.",
+        "en": "async fn returns a Future, which is lazy and only progresses when you .await it. Rust ships no runtime: you pick one, almost always Tokio. It is the model behind nearly every network backend."
+      },
+      "study": {
+        "es": [
+          "Future, poll, Waker y por qué es lazy",
+          "async fn, .await y #[tokio::main]",
+          "tokio::spawn, join!, select! y canales",
+          "Pin y por qué un Future no debe moverse"
+        ],
+        "en": [
+          "Future, poll, Waker and why it is lazy",
+          "async fn, .await and #[tokio::main]",
+          "tokio::spawn, join!, select! and channels",
+          "Pin and why a Future must not move"
+        ]
+      },
+      "terms": [
+        "async / await",
+        "Future",
+        "Tokio",
+        "Runtime",
+        "Pin",
+        "Waker",
+        "spawn",
+        "select!",
+        "Stream",
+        "Async closure",
+        "Function coloring"
+      ],
+      "david": {
+        "es": "Es el skill que más piden en backend con Rust. Aprende ownership y traits antes: async mezcla todo y los errores de Send/lifetime se vuelven complejos.",
+        "en": "It is the skill most requested for Rust backends. Learn ownership and traits first: async mixes everything and Send/lifetime errors get complex."
+      }
+    },
+    {
+      "n": 18,
+      "cat": "rob",
+      "name": {
+        "es": "Macros",
+        "en": "Macros"
+      },
+      "summary": {
+        "es": "Las macros generan código en compilación. Las declarativas (macro_rules!) hacen pattern matching sobre tokens; las procedurales (derive, atributos) manipulan el AST, como #[derive(Serialize)].",
+        "en": "Macros generate code at compile time. Declarative ones (macro_rules!) pattern match on tokens; procedural ones (derive, attribute) manipulate the AST, like #[derive(Serialize)]."
+      },
+      "study": {
+        "es": [
+          "println!, vec!, format! y por qué llevan !",
+          "macro_rules!",
+          "Derive, atributo y function-like proc macros",
+          "cargo expand para ver el código generado"
+        ],
+        "en": [
+          "println!, vec!, format! and why they end with !",
+          "macro_rules!",
+          "Derive, attribute and function-like proc macros",
+          "cargo expand to see generated code"
+        ]
+      },
+      "terms": [
+        "Macro (Rust)",
+        "macro_rules!",
+        "Procedural macro",
+        "Derive macro",
+        "Attribute",
+        "cfg"
+      ],
+      "david": {
+        "es": "No son el preprocesador de C: son hygienic y trabajan con tokens, no con texto. Casi nunca las escribirás, pero las usarás todo el tiempo.",
+        "en": "They are not the C preprocessor: they are hygienic and work on tokens, not text. You will rarely write them, but you will use them constantly."
+      }
+    },
+    {
+      "n": 19,
+      "cat": "eco",
+      "name": {
+        "es": "Herramientas del día a día",
+        "en": "Everyday tooling"
+      },
+      "summary": {
+        "es": "rustfmt formatea, clippy da sugerencias de estilo y de bugs, rust-analyzer da autocompletado en tu editor, y cargo doc genera documentación. En CI se corren fmt, clippy y test.",
+        "en": "rustfmt formats, clippy gives style and bug suggestions, rust-analyzer provides editor completion, and cargo doc generates documentation. In CI you run fmt, clippy and test."
+      },
+      "study": {
+        "es": [
+          "cargo fmt y cargo clippy",
+          "rust-analyzer en VS Code",
+          "cargo add, cargo tree y cargo audit",
+          "CI con GitHub Actions o Jenkins"
+        ],
+        "en": [
+          "cargo fmt and cargo clippy",
+          "rust-analyzer in VS Code",
+          "cargo add, cargo tree and cargo audit",
+          "CI with GitHub Actions or Jenkins"
+        ]
+      },
+      "terms": [
+        "rustfmt",
+        "clippy",
+        "rust-analyzer",
+        "crates.io",
+        "docs.rs",
+        "Feature flag",
+        "cargo audit"
+      ],
+      "david": {
+        "es": "Para tu stack de CI, el patrón es cargo fmt --check, cargo clippy -- -D warnings y cargo test. Cabe en un pipeline de Jenkins sin sufrir.",
+        "en": "For your CI stack the pattern is cargo fmt --check, cargo clippy -- -D warnings and cargo test. It fits a Jenkins pipeline with no pain."
+      }
+    },
+    {
+      "n": 20,
+      "cat": "eco",
+      "name": {
+        "es": "Crates esenciales",
+        "en": "Essential crates"
+      },
+      "summary": {
+        "es": "La stdlib es pequeña a propósito. El stack de producción típico es serde para JSON, tokio para async, axum para HTTP, reqwest de cliente, clap para CLI, tracing para logs y anyhow/thiserror para errores.",
+        "en": "The stdlib is deliberately small. The typical production stack is serde for JSON, tokio for async, axum for HTTP, reqwest as client, clap for CLI, tracing for logs and anyhow/thiserror for errors."
+      },
+      "study": {
+        "es": [
+          "serde y serde_json",
+          "tokio + axum (API REST)",
+          "clap (CLI) y tracing (logs)",
+          "sqlx para bases de datos"
+        ],
+        "en": [
+          "serde and serde_json",
+          "tokio + axum (REST API)",
+          "clap (CLI) and tracing (logs)",
+          "sqlx for databases"
+        ]
+      },
+      "terms": [
+        "serde",
+        "axum",
+        "reqwest",
+        "clap",
+        "tracing",
+        "sqlx",
+        "blessed.rs"
+      ],
+      "david": {
+        "es": "Es el equivalente al ecosistema de Express o Nest que ya conoces, con tipos fuertes. Un buen primer proyecto es una API pequeña con axum y serde.",
+        "en": "It is the counterpart of the Express or Nest ecosystem you already know, with strong types. A good first project is a small API with axum and serde."
+      }
+    },
+    {
+      "n": 21,
+      "cat": "eco",
+      "name": {
+        "es": "Unsafe y FFI con C/C++",
+        "en": "Unsafe and C/C++ FFI"
+      },
+      "summary": {
+        "es": "unsafe desbloquea 5 superpoderes, como desreferenciar punteros crudos y llamar funciones extern. Se usa para FFI y para construir abstracciones seguras encima. Se mantiene en bloques pequeños y bien comentados.",
+        "en": "unsafe unlocks 5 superpowers, such as dereferencing raw pointers and calling extern functions. It is used for FFI and to build safe abstractions on top. Keep it in small, well-documented blocks."
+      },
+      "study": {
+        "es": [
+          "Raw pointers y los 5 superpoderes de unsafe",
+          "extern \"C\" y #[repr(C)]",
+          "bindgen y cxx para integrar C++",
+          "Miri para detectar UB"
+        ],
+        "en": [
+          "Raw pointers and the 5 unsafe superpowers",
+          "extern \"C\" and #[repr(C)]",
+          "bindgen and cxx to integrate C++",
+          "Miri to detect UB"
+        ]
+      },
+      "terms": [
+        "unsafe",
+        "Raw pointer",
+        "FFI",
+        "repr(C)",
+        "bindgen",
+        "cxx",
+        "Miri",
+        "Undefined behavior (Rust)"
+      ],
+      "david": {
+        "es": "Aquí tu experiencia con C++ y Emscripten vale oro: puedes envolver librerías C++ existentes con cxx o bindgen y exponerlas con una API segura.",
+        "en": "This is where your C++ and Emscripten experience is gold: you can wrap existing C++ libraries with cxx or bindgen and expose them with a safe API."
+      }
+    },
+    {
+      "n": 22,
+      "cat": "eco",
+      "name": {
+        "es": "WebAssembly desde Rust",
+        "en": "WebAssembly from Rust"
+      },
+      "summary": {
+        "es": "Compilas a wasm32-unknown-unknown y wasm-bindgen genera el pegamento con JavaScript y TypeScript, con tipos incluidos. wasm-pack empaqueta el resultado como paquete npm.",
+        "en": "You compile to wasm32-unknown-unknown and wasm-bindgen generates the JavaScript and TypeScript glue, types included. wasm-pack packages the result as an npm package."
+      },
+      "study": {
+        "es": [
+          "rustup target add wasm32-unknown-unknown",
+          "#[wasm_bindgen] y web-sys / js-sys",
+          "wasm-pack build y uso desde TS",
+          "Tamaño del .wasm (opt-level, wasm-opt)"
+        ],
+        "en": [
+          "rustup target add wasm32-unknown-unknown",
+          "#[wasm_bindgen] and web-sys / js-sys",
+          "wasm-pack build and usage from TS",
+          ".wasm size (opt-level, wasm-opt)"
+        ]
+      },
+      "terms": [
+        "WebAssembly",
+        "wasm-bindgen",
+        "wasm-pack",
+        "web-sys",
+        "wasm32 target"
+      ],
+      "david": {
+        "es": "Es tu camino más corto: ya compilaste C++ con Emscripten. Con Rust lo reemplazas por wasm-bindgen y obtienes tipos TypeScript automáticos para tu app React.",
+        "en": "It is your shortest path: you already compiled C++ with Emscripten. With Rust you swap that for wasm-bindgen and get TypeScript types automatically for your React app."
+      }
+    },
+    {
+      "n": 23,
+      "cat": "eco",
+      "name": {
+        "es": "Gráficos: wgpu y Bevy",
+        "en": "Graphics: wgpu and Bevy"
+      },
+      "summary": {
+        "es": "wgpu es una API de gráficos en Rust basada en el estándar WebGPU. Corre nativo sobre Vulkan, Metal y D3D12, y en el navegador sobre WebGPU o WebGL2. Es el núcleo de WebGPU en Firefox, Servo y Deno. Bevy es un motor de juegos ECS que se apoya en él.",
+        "en": "wgpu is a Rust graphics API based on the WebGPU standard. It runs natively over Vulkan, Metal and D3D12, and in the browser over WebGPU or WebGL2. It is the core of WebGPU in Firefox, Servo and Deno. Bevy is an ECS game engine built on it."
+      },
+      "study": {
+        "es": [
+          "Tutorial Learn Wgpu (sotrh)",
+          "Device, Queue, Surface, pipelines y shaders WGSL",
+          "Compilar wgpu a wasm32 y probar en el navegador",
+          "Bevy: ECS, sistemas y plugins"
+        ],
+        "en": [
+          "Learn Wgpu tutorial (sotrh)",
+          "Device, Queue, Surface, pipelines and WGSL shaders",
+          "Compile wgpu to wasm32 and test in the browser",
+          "Bevy: ECS, systems and plugins"
+        ]
+      },
+      "terms": [
+        "wgpu",
+        "WGSL",
+        "naga",
+        "Bevy",
+        "ECS",
+        "winit"
+      ],
+      "david": {
+        "es": "Ya trabajas con Three.js y WebGPU, así que el modelo mental (device, buffers, pipelines) lo conoces. Es el proyecto perfecto para unir Rust, WASM y gráficos.",
+        "en": "You already work with Three.js and WebGPU, so you know the mental model (device, buffers, pipelines). It is the perfect project to combine Rust, WASM and graphics."
+      }
+    },
+    {
+      "n": 24,
+      "cat": "eco",
+      "name": {
+        "es": "IA, MCP y apps de escritorio",
+        "en": "AI, MCP and desktop apps"
+      },
+      "summary": {
+        "es": "rmcp es el SDK oficial de Rust para el Model Context Protocol: construyes servidores de herramientas, recursos y prompts para asistentes de IA, o clientes que se conectan a ellos. Tauri permite apps de escritorio con backend Rust y frontend web.",
+        "en": "rmcp is the official Rust SDK for the Model Context Protocol: you build servers exposing tools, resources and prompts to AI assistants, or clients that connect to them. Tauri lets you build desktop apps with a Rust backend and a web frontend."
+      },
+      "study": {
+        "es": [
+          "Servidor MCP con rmcp (macros #[tool], transporte stdio)",
+          "Transporte Streamable HTTP",
+          "serde + schemars para el esquema de las herramientas",
+          "Tauri: comandos Rust llamados desde React"
+        ],
+        "en": [
+          "MCP server with rmcp (#[tool] macros, stdio transport)",
+          "Streamable HTTP transport",
+          "serde + schemars for tool schemas",
+          "Tauri: Rust commands called from React"
+        ]
+      },
+      "terms": [
+        "MCP",
+        "rmcp",
+        "Tauri",
+        "schemars",
+        "Streamable HTTP"
+      ],
+      "david": {
+        "es": "Une dos de tus metas de estudio: Rust y MCP. Un servidor MCP pequeño en Rust (por ejemplo para exponer una base de datos tuya a un asistente) es un proyecto realista de fin de semana.",
+        "en": "It joins two of your study goals: Rust and MCP. A small MCP server in Rust (for example to expose one of your own databases to an assistant) is a realistic weekend project."
+      }
+    }
+  ]
+}
