@@ -1,9 +1,10 @@
 //! Data types for the content. Pure logic: no browser needed to test it.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 /// UI language. A closed set of options is an `enum` in Rust (a `string` in JS).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")] // Lang::Es <-> "es"
 pub enum Lang {
     Es,
     En,
@@ -68,7 +69,6 @@ impl Glossary {
     }
 }
 
-/// Entries matching an optional category and a search text (in the term or
 /// A list of strings in both supported languages (study points, goals...).
 #[derive(Debug, Clone, Deserialize)]
 pub struct LocalizedList {
@@ -252,6 +252,7 @@ impl UiTexts {
     }
 }
 
+/// Entries matching an optional category and a search text (in the term or
 /// in the definition of the chosen language), sorted by term, case-insensitive.
 pub fn filter_entries<'a>(
     entries: &'a [GlossEntry],
@@ -328,7 +329,6 @@ mod tests {
         assert!(Glossary::from_json(r#"{"categories": 1}"#).is_err());
     }
 
-    #[test]
     #[test]
     fn skills_are_consistent() {
         let g = glossary();
@@ -413,6 +413,7 @@ mod tests {
         assert_eq!(u.get(Lang::Es, "no-such-key"), None);
     }
 
+    #[test]
     fn filter_by_category_only() {
         let g = glossary();
         let own = filter_entries(&g.entries, Some("own"), "", Lang::Es);

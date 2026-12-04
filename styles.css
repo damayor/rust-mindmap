@@ -39,3 +39,11 @@ input[type=search]{flex:1;min-width:220px;background:var(--panel);border:1px sol
 .term b,.term p,.term small{-webkit-user-select:text;user-select:text;cursor:text}
 .empty{color:var(--mut);padding:24px;text-align:center;grid-column:1/-1}
 .note{color:var(--mut);font-size:12px;margin-top:18px}
+.acts{display:flex;gap:4px;flex:none;-webkit-user-select:none;user-select:none}
+.acts button{background:var(--panel2);border:1px solid var(--line);color:var(--mut);height:28px;padding:0 9px;border-radius:7px;cursor:pointer;font-size:12.5px;white-space:nowrap}
+.acts button:hover{color:var(--tx);border-color:var(--mut)}
+.acts .star.on{color:#0f1419;background:var(--acc);border-color:var(--acc);font-weight:700}
+.acts .ok.on{color:#0f1419;background:#52c48a;border-color:#52c48a;font-weight:700}
+.term .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.term.isprio{background:linear-gradient(90deg,rgba(249,214,90,.09),var(--panel) 60%);border-color:rgba(249,214,90,.35);border-left-color:var(--k)}
+.term.isdone{opacity:.5}

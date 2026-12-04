@@ -3,9 +3,27 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f1419" />
     <title>Rust Mapa</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <link data-trunk rel="css" href="styles.css" />
     <link data-trunk rel="rust" data-wasm-opt="z" />
+    <link data-trunk rel="copy-file" href="manifest.webmanifest" />
+    <link data-trunk rel="copy-file" href="sw.js" />
+    <link data-trunk rel="copy-dir" href="icons" />
   </head>
-  <body></body>
+  <body>
+    <script>
+      // Not on localhost (the dev server): a cache-first worker would hide edits.
+      // To test offline mode locally, open the page with ?sw=1.
+      if ('serviceWorker' in navigator) {
+        const dev = ['localhost', '127.0.0.1'].includes(location.hostname);
+        if (!dev || location.search.includes('sw=1')) {
+          navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
+      }
+    </script>
+  </body>
 </html>
