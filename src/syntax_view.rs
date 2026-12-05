@@ -1,0 +1,168 @@
+//! Syntax tab: search, group filter, optional C++ comparison and the snippet cards.
+
+use std::time::Duration;
+
+use leptos::prelude::*;
+
+use crate::highlight::tokenize;
+use crate::model::{Snippet, Syntax, UiTexts, filter_snippets};
+use crate::storage::Progress;
+
+/// Highlighted code: each token becomes a `<span class=...>`. The text is
+/// escaped by Leptos, so there is no manual `&lt;` replacement as in the JS.
+fn code_view(code: &str, lang: &str) -> impl IntoView + use<> {
+    tokenize(code, lang)
+        .into_iter()
+        .map(|(kind, text)| view! { <span class=kind.class()>{text.to_string()}</span> })
+        .collect_view()
+}
+
+/// Copies text to the clipboard. Fire and forget: if the browser refuses
+/// (no permission, insecure page) nothing happens, like the JS version.
+fn copy_to_clipboard(text: &str) {
+    let _ = window().navigator().clipboard().write_text(text);
+}
+
+#[component]
+pub fn SyntaxView(
+    syntax: StoredValue<Syntax>,
+    texts: StoredValue<UiTexts>,
+    progress: RwSignal<Progress>,
+) -> impl IntoView {
+    let lang = Signal::derive(move || progress.with(|p| p.lang));
+    let (query, set_query) = signal(String::new());
+    let (group, set_group) = signal::<Option<String>>(None);
+    // Id of the snippet whose "Copy" button says "Copied" for a moment.
+    let (copied, set_copied) = signal::<Option<String>>(None);
+
+    let t = move |key: &'static str| -> String {
+        texts.with_value(|u| u.get(lang.get(), key).unwrap_or(key).to_string())
+    };
+
+    let group_buttons = move || {
+        syntax.with_value(|s| {
+            s.groups
+                .iter()
+                .map(|g| {
+                    let (id, id_on) = (g.id.clone(), g.id.clone());
+                    let name = g.name.get(lang.get()).to_string();
+                    view! {
+                        <button
+                            class="cat-btn"
+                            class:on=move || group.get().as_deref() == Some(id_on.as_str())
+                            style=format!("--k:{}", g.color)
+                            on:click=move |_| set_group.set(Some(id.clone()))
+                        >
+                            {name}
+                        </button>
+                    }
+                })
+                .collect_view()
+        })
+    };
+
+    let card = move |s: &Snippet, color: &str, group_name: String| {
+        let l = lang.get();
+        let show_cpp = progress.with(|p| p.cpp) && !s.cpp.is_empty();
+        let tag = if s.check.is_some() {
+            view! { <span class="tag okc">{format!("✓ {}", t("synOk"))}</span> }.into_any()
+        } else if s.lang == "rust" {
+            view! { <span class="tag">{t("synCrates")}</span> }.into_any()
+        } else {
+            view! { <span class="tag">{s.lang.clone()}</span> }.into_any()
+        };
+        let (id, code) = (s.id.clone(), s.code.clone());
+        let id_label = id.clone();
+        view! {
+            <article class="snip" style=format!("--k:{color}")>
+                <small>{group_name}</small>
+                <h3>{s.title.get(l).to_string()}</h3>
+                <div class="bar">
+                    {tag}
+                    <button on:click=move |_| {
+                        copy_to_clipboard(&code);
+                        set_copied.set(Some(id.clone()));
+                        set_timeout(move || set_copied.set(None), Duration::from_millis(1200));
+                    }>
+                        {move || {
+                            if copied.get().as_deref() == Some(id_label.as_str()) {
+                                t("synCopied")
+                            } else {
+                                t("synCopy")
+                            }
+                        }}
+                    </button>
+                </div>
+                <pre>
+                    <code>{code_view(&s.code, &s.lang)}</code>
+                </pre>
+                {show_cpp
+                    .then(|| {
+                        view! {
+                            <div class="cpplbl">{t("synCpp")}</div>
+                            <pre class="cpp">
+                                <code>{code_view(&s.cpp, "cpp")}</code>
+                            </pre>
+                        }
+                    })}
+                <p class="nt">{s.note.get(l).to_string()}</p>
+            </article>
+        }
+    };
+
+    let cards = move || {
+        syntax.with_value(|s| {
+            let found = filter_snippets(
+                &s.snippets,
+                group.get().as_deref(),
+                &query.get(),
+                lang.get(),
+            );
+            if found.is_empty() {
+                return view! { <div class="empty">{t("synEmpty")}</div> }.into_any();
+            }
+            found
+                .into_iter()
+                .map(|y| {
+                    let g = s.groups.iter().find(|g| g.id == y.group);
+                    let color = g.map_or("#8b9bab", |g| g.color.as_str());
+                    let name = g
+                        .map(|g| g.name.get(lang.get()).to_string())
+                        .unwrap_or_default();
+                    card(y, color, name)
+                })
+                .collect_view()
+                .into_any()
+        })
+    };
+
+    view! {
+        <section>
+            <div class="tools">
+                <input
+                    type="search"
+                    placeholder=move || t("synSearch")
+                    prop:value=query
+                    on:input=move |ev| set_query.set(event_target_value(&ev))
+                />
+                <label class="chk">
+                    <input
+                        type="checkbox"
+                        prop:checked=move || progress.with(|p| p.cpp)
+                        on:change=move |ev| progress.update(|p| p.cpp = event_target_checked(&ev))
+                    />
+                    <span>{move || t("synShowCpp")}</span>
+                </label>
+            </div>
+            <div class="row">
+                <span class="lbl">{move || t("cat")}</span>
+                <button class:on=move || group.get().is_none() on:click=move |_| set_group.set(None)>
+                    {move || t("allF")}
+                </button>
+                {group_buttons}
+            </div>
+            <div class="syn">{cards}</div>
+            <p class="note">{move || t("synNote")}</p>
+        </section>
+    }
+}

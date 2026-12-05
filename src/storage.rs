@@ -67,6 +67,12 @@ impl Progress {
         }
     }
 
+    /// Marks as priority (never removes it). An archived term is restored.
+    pub fn add_prio(&mut self, term: &str) {
+        self.prio.insert(term.to_string());
+        self.done.remove(term);
+    }
+
     /// Toggles archived. An archived term loses its priority.
     pub fn toggle_done(&mut self, term: &str) {
         if !self.done.remove(term) {

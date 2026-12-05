@@ -7,11 +7,10 @@ use crate::model::{Glossary, filter_entries};
 use crate::storage::{Progress, Status};
 
 #[component]
-pub fn GlossaryView(glossary: Glossary, progress: RwSignal<Progress>) -> impl IntoView {
+pub fn GlossaryView(data: StoredValue<Glossary>, progress: RwSignal<Progress>) -> impl IntoView {
     let lang = Signal::derive(move || progress.with(|p| p.lang));
-    // The data never changes, so it is not a signal. `StoredValue` is a Copy
+    // `data` never changes, so it is not a signal. `StoredValue` is a Copy
     // handle that lets every closure below read it without `clone()`.
-    let data = StoredValue::new(glossary);
     let (query, set_query) = signal(String::new());
     let (cat, set_cat) = signal::<Option<String>>(None);
     let (status, set_status) = signal(Status::Pending);

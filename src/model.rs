@@ -274,6 +274,27 @@ pub fn filter_entries<'a>(
     found
 }
 
+/// Snippets of an optional group whose title, code or note (in the chosen
+/// language) contain the search text. Keeps the original order.
+pub fn filter_snippets<'a>(
+    snippets: &'a [Snippet],
+    group: Option<&str>,
+    query: &str,
+    lang: Lang,
+) -> Vec<&'a Snippet> {
+    let q = query.trim().to_lowercase();
+    snippets
+        .iter()
+        .filter(|s| group.is_none_or(|g| s.group == g))
+        .filter(|s| {
+            q.is_empty()
+                || s.title.get(lang).to_lowercase().contains(&q)
+                || s.code.to_lowercase().contains(&q)
+                || s.note.get(lang).to_lowercase().contains(&q)
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -443,5 +464,19 @@ mod tests {
     fn filter_without_matches_is_empty() {
         let g = glossary();
         assert!(filter_entries(&g.entries, None, "zzzzqqq", Lang::Es).is_empty());
+    }
+
+    #[test]
+    fn snippet_filter_by_group_and_text() {
+        let y = Syntax::bundled().expect("syntax must parse");
+        let all = filter_snippets(&y.snippets, None, "", Lang::En);
+        assert_eq!(all.len(), y.snippets.len());
+        let group = y.groups[0].id.as_str();
+        let in_group = filter_snippets(&y.snippets, Some(group), "", Lang::En);
+        assert!(!in_group.is_empty() && in_group.iter().all(|s| s.group == group));
+        // Case-insensitive, and it also searches inside the code.
+        let found = filter_snippets(&y.snippets, None, "  FN MAIN ", Lang::En);
+        assert!(!found.is_empty() && found.len() < all.len());
+        assert!(filter_snippets(&y.snippets, None, "zzzz-no-existe", Lang::Es).is_empty());
     }
 }

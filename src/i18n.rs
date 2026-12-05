@@ -1,10 +1,17 @@
 //! UI strings. Texts copied from `reference/rust-mapa.html`.
 
 use crate::model::Lang;
+use crate::tabs::Tab;
 
 pub struct Ui {
     pub title: &'static str,
+    pub tab_map: &'static str,
     pub tab_glossary: &'static str,
+    pub tab_syntax: &'static str,
+    pub tab_bridge: &'static str,
+    pub tab_quiz: &'static str,
+    pub tab_route: &'static str,
+    pub soon: &'static str,
     pub search: &'static str,
     pub category: &'static str,
     pub all: &'static str,
@@ -30,7 +37,13 @@ pub struct Ui {
 
 const ES: Ui = Ui {
     title: "Rust: mapa mental, glosario y sintaxis",
+    tab_map: "Mapa mental",
     tab_glossary: "Glosario",
+    tab_syntax: "Sintaxis",
+    tab_bridge: "C++ a Rust",
+    tab_quiz: "Quiz",
+    tab_route: "Ruta",
+    soon: "Próximamente.",
     search: "Buscar término o definición (ej: borrow, trait, Pin)",
     category: "Categoría",
     all: "Todas",
@@ -56,7 +69,13 @@ const ES: Ui = Ui {
 
 const EN: Ui = Ui {
     title: "Rust: mind map, glossary and syntax",
+    tab_map: "Mind map",
     tab_glossary: "Glossary",
+    tab_syntax: "Syntax",
+    tab_bridge: "C++ to Rust",
+    tab_quiz: "Quiz",
+    tab_route: "Roadmap",
+    soon: "Coming soon.",
     search: "Search term or definition (e.g. borrow, trait, Pin)",
     category: "Category",
     all: "All",
@@ -79,6 +98,21 @@ const EN: Ui = Ui {
     prio: "priority",
     done: "archived",
 };
+
+impl Ui {
+    /// Label for a tab. `match` must cover every variant, so adding a `Tab`
+    /// without a label is a compile error (C++ `switch` only warns).
+    pub fn tab(&self, tab: Tab) -> &'static str {
+        match tab {
+            Tab::Map => self.tab_map,
+            Tab::Glossary => self.tab_glossary,
+            Tab::Syntax => self.tab_syntax,
+            Tab::Bridge => self.tab_bridge,
+            Tab::Quiz => self.tab_quiz,
+            Tab::Route => self.tab_route,
+        }
+    }
+}
 
 /// `&'static Ui`: a reference that lives for the whole program (the constants
 /// above are baked into the binary), so it can be returned freely.
