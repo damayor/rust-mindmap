@@ -1,6 +1,6 @@
 // Bump CACHE_VERSION on every release: it invalidates the old cache.
 // (The browser only installs a new worker when this file changes byte by byte.)
-const CACHE_VERSION = '1.0.0';
+const CACHE_VERSION = '1.1.0';
 const CACHE = `rustmap-${CACHE_VERSION}`;
 
 // Files with a fixed name. The wasm, js and css have a hash in their name that

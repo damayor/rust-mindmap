@@ -76,6 +76,15 @@ pub struct LocalizedList {
     pub en: Vec<String>,
 }
 
+impl LocalizedList {
+    pub fn get(&self, lang: Lang) -> &[String] {
+        match lang {
+            Lang::Es => &self.es,
+            Lang::En => &self.en,
+        }
+    }
+}
+
 /// Parses any bundled JSON file into `T`. Generic: one function, many types
 /// (like a C++ template, but checked against the `DeserializeOwned` bound).
 fn parse<T: serde::de::DeserializeOwned>(text: &str) -> Result<T, serde_json::Error> {

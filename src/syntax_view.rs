@@ -5,8 +5,10 @@ use std::time::Duration;
 use leptos::prelude::*;
 
 use crate::highlight::tokenize;
+use crate::i18n::ui;
 use crate::model::{Snippet, Syntax, UiTexts, filter_snippets};
 use crate::storage::Progress;
+use crate::units::{split_units, unit_key};
 
 /// Highlighted code: each token becomes a `<span class=...>`. The text is
 /// escaped by Leptos, so there is no manual `&lt;` replacement as in the JS.
@@ -37,6 +39,21 @@ pub fn SyntaxView(
 
     let t = move |key: &'static str| -> String {
         texts.with_value(|u| u.get(lang.get(), key).unwrap_or(key).to_string())
+    };
+
+    // Every valid unit key, computed once: the counter ignores stale saved keys.
+    let valid_keys = StoredValue::new(syntax.with_value(|s| {
+        s.snippets
+            .iter()
+            .flat_map(|y| (0..split_units(&y.code).len()).map(|i| unit_key(&y.id, i)))
+            .collect::<std::collections::BTreeSet<String>>()
+    }));
+    let blocks_progress = move || {
+        let seen = valid_keys.with_value(|v| {
+            progress.with(|p| p.syntax_seen.iter().filter(|k| v.contains(*k)).count())
+        });
+        let total = valid_keys.with_value(|v| v.len());
+        format!("✓ {seen}/{total} {}", ui(lang.get()).blocks_count)
     };
 
     let group_buttons = move || {
@@ -73,29 +90,74 @@ pub fn SyntaxView(
         };
         let (id, code) = (s.id.clone(), s.code.clone());
         let id_label = id.clone();
+        // One checkbox per unit; the snippet button marks or clears them all.
+        let units = split_units(&s.code);
+        let keys: Vec<String> = (0..units.len()).map(|i| unit_key(&s.id, i)).collect();
+        let total = keys.len();
+        // `StoredValue` is Copy, so closures that capture it are Copy too and
+        // can be used in several places (a closure holding a `Vec` could not).
+        let keys = StoredValue::new(keys);
+        let seen_count = move || {
+            keys.with_value(|ks| {
+                progress.with(|p| ks.iter().filter(|k| p.syntax_seen.contains(*k)).count())
+            })
+        };
+        let all_seen = move || total > 0 && seen_count() == total;
+        let unit_views = units
+            .iter()
+            .enumerate()
+            .map(|(i, u)| {
+                let key = StoredValue::new(unit_key(&id_label, i));
+                let on = move || progress.with(|p| key.with_value(|k| p.syntax_seen.contains(k)));
+                view! {
+                    <div class="unit" class:gap=u.gap class:seen=on>
+                        <button
+                            class="u-chk"
+                            aria-pressed=move || on().to_string()
+                            on:click=move |_| {
+                                progress.update(|p| key.with_value(|k| p.toggle_unit(k)))
+                            }
+                        >
+                            "✓"
+                        </button>
+                        <code>{code_view(u.text, &s.lang)}</code>
+                    </div>
+                }
+            })
+            .collect_view();
         view! {
             <article class="snip" style=format!("--k:{color}")>
                 <small>{group_name}</small>
                 <h3>{s.title.get(l).to_string()}</h3>
                 <div class="bar">
                     {tag}
-                    <button on:click=move |_| {
-                        copy_to_clipboard(&code);
-                        set_copied.set(Some(id.clone()));
-                        set_timeout(move || set_copied.set(None), Duration::from_millis(1200));
-                    }>
-                        {move || {
-                            if copied.get().as_deref() == Some(id_label.as_str()) {
-                                t("synCopied")
-                            } else {
-                                t("synCopy")
-                            }
-                        }}
-                    </button>
+                    <span class="barbtns">
+                        <button class:on=all_seen on:click=move |_| progress.update(|p| keys.with_value(|ks| p.toggle_units(ks)))>
+                            {move || {
+                                let u = ui(lang.get());
+                                format!(
+                                    "✓ {} {}/{total}",
+                                    if all_seen() { u.seen_on } else { u.seen_mark },
+                                    seen_count(),
+                                )
+                            }}
+                        </button>
+                        <button on:click=move |_| {
+                            copy_to_clipboard(&code);
+                            set_copied.set(Some(id.clone()));
+                            set_timeout(move || set_copied.set(None), Duration::from_millis(1200));
+                        }>
+                            {move || {
+                                if copied.get().as_deref() == Some(id_label.as_str()) {
+                                    t("synCopied")
+                                } else {
+                                    t("synCopy")
+                                }
+                            }}
+                        </button>
+                    </span>
                 </div>
-                <pre>
-                    <code>{code_view(&s.code, &s.lang)}</code>
-                </pre>
+                <pre class="units">{unit_views}</pre>
                 {show_cpp
                     .then(|| {
                         view! {
@@ -145,6 +207,7 @@ pub fn SyntaxView(
                     prop:value=query
                     on:input=move |ev| set_query.set(event_target_value(&ev))
                 />
+                <span class="hint">{blocks_progress}</span>
                 <label class="chk">
                     <input
                         type="checkbox"

@@ -7,13 +7,29 @@ use crate::model::{Glossary, filter_entries};
 use crate::storage::{Progress, Status};
 
 #[component]
-pub fn GlossaryView(data: StoredValue<Glossary>, progress: RwSignal<Progress>) -> impl IntoView {
+pub fn GlossaryView(
+    data: StoredValue<Glossary>,
+    progress: RwSignal<Progress>,
+    /// A term sent from another tab (the map): search for it with no filters.
+    goto: RwSignal<Option<String>>,
+) -> impl IntoView {
     let lang = Signal::derive(move || progress.with(|p| p.lang));
     // `data` never changes, so it is not a signal. `StoredValue` is a Copy
     // handle that lets every closure below read it without `clone()`.
     let (query, set_query) = signal(String::new());
     let (cat, set_cat) = signal::<Option<String>>(None);
     let (status, set_status) = signal(Status::Pending);
+
+    // Another tab asked to show a term: reset the filters, search for it and
+    // clear the request so the same term can be asked again later.
+    Effect::new(move |_| {
+        if let Some(term) = goto.get() {
+            set_query.set(term);
+            set_cat.set(None);
+            set_status.set(Status::All);
+            goto.set(None);
+        }
+    });
 
     let category_buttons = move || {
         data.with_value(|g| {

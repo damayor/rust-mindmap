@@ -26,7 +26,7 @@ impl Tab {
 
     /// Tabs that already have a real view. The rest show a placeholder.
     pub fn is_implemented(self) -> bool {
-        matches!(self, Tab::Glossary | Tab::Syntax | Tab::Quiz)
+        matches!(self, Tab::Map | Tab::Glossary | Tab::Syntax | Tab::Quiz)
     }
 }
 

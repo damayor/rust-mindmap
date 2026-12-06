@@ -33,6 +33,13 @@ pub struct Progress {
     pub weeks: BTreeSet<u32>,
     /// Show the C++ comparison in the syntax tab.
     pub cpp: bool,
+    /// Map skills (`Skill::n`) marked as already studied. New in the Rust
+    /// version: the JS app does not know this key and keeps it untouched.
+    #[serde(rename = "seen")]
+    pub skills_seen: BTreeSet<u32>,
+    /// Syntax units marked as studied, as `units::unit_key` ("snippet:index").
+    #[serde(rename = "synseen")]
+    pub syntax_seen: BTreeSet<String>,
 }
 
 impl Default for Progress {
@@ -43,6 +50,8 @@ impl Default for Progress {
             prio: BTreeSet::new(),
             weeks: BTreeSet::new(),
             cpp: true,
+            skills_seen: BTreeSet::new(),
+            syntax_seen: BTreeSet::new(),
         }
     }
 }
@@ -64,6 +73,31 @@ impl Progress {
         if !self.prio.remove(term) {
             self.prio.insert(term.to_string());
             self.done.remove(term);
+        }
+    }
+
+    /// Marks or unmarks a map skill as studied.
+    pub fn toggle_seen(&mut self, skill: u32) {
+        if !self.skills_seen.remove(&skill) {
+            self.skills_seen.insert(skill);
+        }
+    }
+
+    /// Marks or unmarks one syntax unit.
+    pub fn toggle_unit(&mut self, key: &str) {
+        if !self.syntax_seen.remove(key) {
+            self.syntax_seen.insert(key.to_string());
+        }
+    }
+
+    /// Marks every key, or clears them all if they were already all marked.
+    pub fn toggle_units(&mut self, keys: &[String]) {
+        if keys.iter().all(|k| self.syntax_seen.contains(k)) {
+            keys.iter().for_each(|k| {
+                self.syntax_seen.remove(k);
+            });
+        } else {
+            self.syntax_seen.extend(keys.iter().cloned());
         }
     }
 
@@ -179,5 +213,39 @@ mod tests {
         assert!(p.matches("A", Status::Prio) && !p.matches("C", Status::Prio));
         assert!(p.matches("B", Status::Done));
         assert!(p.matches("C", Status::All));
+    }
+
+    #[test]
+    fn seen_skills_toggle_and_are_saved_under_seen() {
+        let mut p = Progress::default();
+        p.toggle_seen(3);
+        p.toggle_seen(7);
+        p.toggle_seen(3);
+        assert_eq!(p.skills_seen.iter().copied().collect::<Vec<_>>(), vec![7]);
+        let json = p.to_json().expect("progress serializes");
+        assert!(json.contains(r#""seen":[7]"#));
+        assert_eq!(Progress::from_saved(Some(&json)), p);
+    }
+
+    #[test]
+    fn old_saves_without_seen_still_load() {
+        let old = r#"{"lang":"en","done":["Trait"]}"#;
+        let p = Progress::from_saved(Some(old));
+        assert!(p.skills_seen.is_empty() && p.done.contains("Trait"));
+    }
+
+    #[test]
+    fn syntax_units_toggle_one_or_all() {
+        let mut p = Progress::default();
+        let keys = vec!["flow:0".to_string(), "flow:1".to_string()];
+        p.toggle_unit("flow:0");
+        p.toggle_units(&keys); // one was marked, so this marks the rest
+        assert_eq!(p.syntax_seen.len(), 2);
+        p.toggle_units(&keys); // all marked, so this clears them
+        assert!(p.syntax_seen.is_empty());
+        p.toggle_unit("flow:1");
+        let json = p.to_json().expect("progress serializes");
+        assert!(json.contains(r#""synseen":["flow:1"]"#));
+        assert_eq!(Progress::from_saved(Some(&json)), p);
     }
 }
