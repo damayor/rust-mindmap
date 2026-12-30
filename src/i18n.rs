@@ -37,6 +37,13 @@ pub struct Ui {
     pub t_done_on: &'static str,
     pub prio: &'static str,
     pub done: &'static str,
+    pub sync_title: &'static str,
+    pub sync_help: &'static str,
+    pub sync_copy: &'static str,
+    pub sync_paste: &'static str,
+    pub sync_import: &'static str,
+    pub sync_added: &'static str,
+    pub sync_bad: &'static str,
 }
 
 const ES: Ui = Ui {
@@ -73,6 +80,13 @@ const ES: Ui = Ui {
     t_done_on: "Sacar del archivo",
     prio: "prioritarios",
     done: "archivados",
+    sync_title: "Pasar progreso a otro dispositivo",
+    sync_help: "Copia el código en un dispositivo, pégalo en el otro e impórtalo. Importar solo agrega marcas: nunca borra las que ya tienes.",
+    sync_copy: "Copiar mi código",
+    sync_paste: "Pega aquí el código del otro dispositivo",
+    sync_import: "Importar",
+    sync_added: "Marcas nuevas agregadas:",
+    sync_bad: "El código no es válido o está incompleto. No se cambió nada.",
 };
 
 const EN: Ui = Ui {
@@ -109,6 +123,13 @@ const EN: Ui = Ui {
     t_done_on: "Take out of the archive",
     prio: "priority",
     done: "archived",
+    sync_title: "Move progress to another device",
+    sync_help: "Copy the code on one device, paste it on the other and import it. Importing only adds marks: it never removes the ones you have.",
+    sync_copy: "Copy my code",
+    sync_paste: "Paste the code from the other device here",
+    sync_import: "Import",
+    sync_added: "New marks added:",
+    sync_bad: "The code is invalid or incomplete. Nothing was changed.",
 };
 
 impl Ui {

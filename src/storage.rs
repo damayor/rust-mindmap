@@ -68,6 +68,41 @@ impl Progress {
         serde_json::to_string(self)
     }
 
+    /// Parses a code pasted by the user. Unlike `from_saved`, bad input is an
+    /// error, so the app can say that nothing was imported.
+    pub fn from_import(text: &str) -> Result<Self, serde_json::Error> {
+        serde_json::from_str(text.trim())
+    }
+
+    /// Adds the marks of `other` to this progress and returns how many were
+    /// new. It never removes anything: language and the C++ switch stay as they
+    /// are, and a term already marked here (priority or archived) is not moved.
+    pub fn merge(&mut self, other: Progress) -> usize {
+        let before = self.mark_count();
+        self.skills_seen.extend(other.skills_seen);
+        self.syntax_seen.extend(other.syntax_seen);
+        self.weeks.extend(other.weeks);
+        for term in other.prio {
+            if !self.done.contains(&term) {
+                self.prio.insert(term);
+            }
+        }
+        for term in other.done {
+            if !self.prio.contains(&term) {
+                self.done.insert(term);
+            }
+        }
+        self.mark_count() - before
+    }
+
+    fn mark_count(&self) -> usize {
+        self.skills_seen.len()
+            + self.syntax_seen.len()
+            + self.weeks.len()
+            + self.prio.len()
+            + self.done.len()
+    }
+
     /// Toggles priority. A priority term cannot be archived at the same time.
     pub fn toggle_prio(&mut self, term: &str) {
         if !self.prio.remove(term) {
@@ -232,6 +267,41 @@ mod tests {
         let old = r#"{"lang":"en","done":["Trait"]}"#;
         let p = Progress::from_saved(Some(old));
         assert!(p.skills_seen.is_empty() && p.done.contains("Trait"));
+    }
+
+    #[test]
+    fn importing_an_empty_progress_removes_nothing() {
+        let mut p = Progress::default();
+        p.toggle_unit("flow:0");
+        p.toggle_seen(3);
+        p.toggle_done("Pin");
+        let before = p.clone();
+        assert_eq!(p.merge(Progress::default()), 0);
+        assert_eq!(p, before);
+    }
+
+    #[test]
+    fn merge_adds_marks_and_keeps_local_choices() {
+        let mut local = Progress::default();
+        local.toggle_unit("flow:0");
+        local.toggle_done("Pin");
+        local.toggle_prio("Box");
+        let other = Progress::from_import(
+            r#" {"lang":"en","cpp":false,"synseen":["flow:0","flow:1"],
+                 "seen":[2],"weeks":[1],"done":["Box","Trait"],"prio":["Pin"]} "#,
+        )
+        .expect("valid code");
+        assert_eq!(local.merge(other), 4); // flow:1, seen 2, week 1, Trait
+        assert_eq!(local.syntax_seen.len(), 2);
+        assert!(local.done.contains("Pin") && !local.prio.contains("Pin"));
+        assert!(local.prio.contains("Box") && !local.done.contains("Box"));
+        assert!(local.lang == Lang::Es && local.cpp);
+    }
+
+    #[test]
+    fn invalid_code_is_an_error() {
+        assert!(Progress::from_import("").is_err());
+        assert!(Progress::from_import(r#"{"synseen":["flow:0""#).is_err());
     }
 
     #[test]

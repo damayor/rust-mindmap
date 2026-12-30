@@ -147,3 +147,9 @@ pre.units{padding:10px 12px}
 .u-chk:hover{border-color:#52c48a}
 .unit.seen .u-chk{background:#52c48a;border-color:#52c48a;color:#0b1015}
 .unit.seen code{opacity:.55}
+
+/* Manual sync panel */
+.sync{margin-top:28px;border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:13px}
+.sync summary{cursor:pointer}
+.sync textarea{display:block;width:100%;margin:8px 0;background:var(--panel);border:1px solid var(--line);color:var(--tx);padding:8px 10px;border-radius:8px;font:12px/1.4 ui-monospace,monospace}
+.sync button{background:var(--panel2);border:1px solid var(--line);color:var(--tx);padding:6px 14px;border-radius:8px;cursor:pointer;font:inherit}

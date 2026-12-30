@@ -9,6 +9,7 @@ mod model;
 mod quiz;
 mod quiz_view;
 mod storage;
+mod sync_view;
 mod syntax_view;
 mod tabs;
 mod units;
@@ -21,6 +22,7 @@ use map_view::MapView;
 use model::{Glossary, Lang, Skills, Syntax, UiTexts};
 use quiz_view::QuizView;
 use storage::Progress;
+use sync_view::SyncView;
 use syntax_view::SyntaxView;
 use tabs::Tab;
 
@@ -132,6 +134,7 @@ fn App() -> impl IntoView {
                     }
                 })
                 .collect_view()}
+            <SyncView progress />
         </main>
     }
 }
